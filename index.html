@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+	<title>JSAÉ - TP Canvas</title>
+
+	<link rel="stylesheet" href="css/main.css" />
+	<style>
+		canvas {
+			background-color: white;
+			border: 3px dashed #777;
+
+			/* tapez ici votre code CSS */
+		}
+	</style>
+	<script type="module" src="/src/main.ts"></script>
+	<!--
+	NB: avec Vite on met directement notre fichier ts en src de la balise script ci-dessus
+	mais ce n'est pas le .ts qui est vraiment chargé par le navigateur, Vite le compile à la volée
+	cf. https://vite.dev/guide/features#html
+	-->
+</head>
+<body>
+	<h1><em>JSAÉ</em> / TP1 - Canvas</h1>
+	<canvas class="gameCanvas" width="1024" height="572"></canvas>
+</body>
+</html>
