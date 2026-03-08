@@ -1,12 +1,21 @@
-console.log('start');
+const buttons = document.querySelectorAll('button') as NodeListOf<HTMLElement>;
+const menuButton = document.querySelector('#menu-container')! as HTMLElement;
+const creditsIMG = document.querySelector('#img-credits img')! as HTMLElement;
+const creditsContributor = document.querySelector('#credits')! as HTMLElement;
 
-const buttonMenu = document.querySelector('button.menu-button')! as HTMLElement;
+buttons.forEach(button => {
+	button.addEventListener('click', (e: Event) => {
+		menuButton.style.display = 'none';
 
-buttonMenu.style.display = 'block';
+		//La logique de quand on appuiera sur le bouton credits
+		//VOir par la suite si preferable d'utiliser switch(pour code plus propre)
 
-const creditsIMG = document.querySelector('img') as HTMLElement;
-
-buttonMenu.addEventListener('click', (e: Event) => {
-	buttonMenu.style.display = 'none';
-	creditsIMG.style.display = 'block';
+		if (button.textContent === 'CREDITS') {
+			creditsIMG.style.display = 'block';
+			creditsContributor.style.display = 'block';
+			//La logique de quand on appuiera sur le bouton Best SCORE
+		} else if (button.textContent === 'BEST SCORE') {
+		} else {
+		}
+	});
 });

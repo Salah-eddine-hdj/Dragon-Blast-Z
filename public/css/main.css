@@ -53,3 +53,37 @@ h1 em {
   cursor: pointer;
   /*A suivre pour des buttons plus dragon ball entre guillements*/
 }
+
+#img-credits img{
+    display: none;      
+    position: absolute;
+    left: 30%;       
+    top:auto; 
+    bottom: -22%; 
+    transform: translate(-40%, -50%); 
+    width: 620px;        
+    height: auto;        
+    image-rendering: pixelated; 
+
+}
+
+
+#credits {
+    display: none; 
+    position: absolute;
+    right: 20%;      
+    bottom: 15%;  
+    width: 500px;
+    background-color: beige; 
+    border: 6px solid; 
+    padding: 20px;
+    box-shadow: 10px 10px 0px darkred; 
+    
+    /*style du texte*/
+    font-size: 250%;
+    color: maroon;
+    line-height: 2;
+}
+
+
+
