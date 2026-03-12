@@ -3,6 +3,7 @@ const menuButton = document.querySelector('#menu-container')! as HTMLElement;
 const creditsIMG = document.querySelector('#img-credits img')! as HTMLElement;
 const creditsContributor = document.querySelector('#credits')! as HTMLElement;
 const scoreBoard = document.querySelector('#scoreboard')! as HTMLElement;
+const canvas = document.querySelector('.gameCanvas')! as HTMLElement;
 
 
 buttons.forEach(button => {
@@ -19,7 +20,9 @@ buttons.forEach(button => {
 		} else if (button.textContent === 'BEST SCORE') {
 			scoreBoard.style.display = 'block';
 
-		} else {
+		} else if(button.textContent === 'NEW GAME'){
+			canvas.style.display = 'block';
+
 		}
 	});
 });

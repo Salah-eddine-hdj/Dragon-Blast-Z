@@ -31,13 +31,13 @@ h1 em {
     font-weight: bold;
     color: #777;
 }
-/*
+
 .gameCanvas {
     max-width: 100vw;
     max-height: 100vh;
-    display: block;
+    display: none;
 }
-*/
+
 .button{
   display: flex;
   flex-direction: column; 
