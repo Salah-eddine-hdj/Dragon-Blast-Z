@@ -1,0 +1,10 @@
+export interface PlayerStat{
+    x: number;
+    y: number;
+    speed: number;
+    width: number;
+    height: number;
+    vx: number;
+    vy: number;
+
+}
