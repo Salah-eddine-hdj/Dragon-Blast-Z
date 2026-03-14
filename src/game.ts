@@ -26,22 +26,33 @@ export function startGame(canvas: HTMLCanvasElement): void {
 
 	setInterval(() => {
 		player.move();
+		for (const ennemy of enemies) {
+			ennemy.move();
+		}
 	}, 1000 / 60);
 
-	function ennemySpawn(img: HTMLImageElement): void {
+	setInterval(() => {
+		// tout les 2 secondes on ajoute a notre tableau un nouveau saibaman
 		const randomY = Math.floor(Math.random() * canvas.height); // canvas heigth represnte le max possible
-		context.drawImage(img, canvas.width, randomY);
 		enemies.push(
-			new Enemy(canvas.height, randomY, saibaman.width, saibaman.height)
+			new Enemy(canvas.width, randomY, saibaman.width, saibaman.height)
 		);
-	}
+	}, 2000);
 
 	function render(): void {
 		context.clearRect(0, 0, canvas.width, canvas.height);
 		context.fillRect(0, 0, canvas.width, canvas.height);
 		context.drawImage(backgroundImg, 0, 0, canvas.width, canvas.height);
 
-		setInterval(ennemySpawn, 2000);
+		for (const ennemy of enemies) {
+			context.drawImage(
+				saibaman,
+				ennemy.pos.x,
+				ennemy.pos.y,
+				ennemy.width,
+				ennemy.height
+			);
+		}
 
 		const pos = player.position;
 		if (gokuImage.complete) {
