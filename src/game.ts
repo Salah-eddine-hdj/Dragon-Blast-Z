@@ -29,6 +29,7 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		for (const ennemy of enemies) {
 			ennemy.move();
 		}
+		enemies.splice(0, enemies.length, ...enemies.filter(e => !e.outField())); //... permet de "return les elements du tab"
 	}, 1000 / 60);
 
 	setInterval(() => {
