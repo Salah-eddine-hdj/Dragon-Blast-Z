@@ -15,6 +15,8 @@ export function startGame(canvas: HTMLCanvasElement): void {
 	saibaman.src = 'images/saibaman.png';
 
 	const enemies: Enemy[] = []; // on met nos ennemis dans un tableau pour stocker tout leur position etc
+	let spawnRate = 2000; // on changera cette valeur en
+	// 	fonction de la difficulter par la suite
 
 	window.addEventListener('keydown', (e: KeyboardEvent) => {
 		player.setDirection(e.key, true);
@@ -30,15 +32,18 @@ export function startGame(canvas: HTMLCanvasElement): void {
 			ennemy.move();
 		}
 		enemies.splice(0, enemies.length, ...enemies.filter(e => !e.outField())); //... permet de "return les elements du tab"
+		//console.log(enemies);
 	}, 1000 / 60);
 
 	setInterval(() => {
 		// tout les 2 secondes on ajoute a notre tableau un nouveau saibaman
 		const randomY = Math.floor(Math.random() * canvas.height); // canvas heigth represnte le max possible
-		enemies.push(
-			new Enemy(canvas.width, randomY, saibaman.width, saibaman.height)
-		);
-	}, 2000);
+		if (enemies.length < 20) {
+			enemies.push(
+				new Enemy(canvas.width, randomY, saibaman.width, saibaman.height)
+			);
+		}
+	}, spawnRate);
 
 	function render(): void {
 		context.clearRect(0, 0, canvas.width, canvas.height);
