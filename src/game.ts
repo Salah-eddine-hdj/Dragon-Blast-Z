@@ -6,10 +6,10 @@ export function startGame(canvas: HTMLCanvasElement): void {
 	const player = new Player(canvas.width, canvas.height);
 
 	const gokuImage = new Image();
-	gokuImage.src = 'images/testGOKU.png';
+	gokuImage.src = 'images/goku/move/move_right.png';
 
 	const backgroundImg = new Image();
-	backgroundImg.src = 'images/kameHouse.png';
+	backgroundImg.src = 'images/background/b2.png';
 
 	const saibaman = new Image();
 	saibaman.src = 'images/saibaman.png';
