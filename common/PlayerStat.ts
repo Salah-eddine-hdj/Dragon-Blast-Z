@@ -6,4 +6,5 @@ export interface PlayerStat {
 	height: number;
 	vx: number;
 	vy: number;
+	lives: number;
 }

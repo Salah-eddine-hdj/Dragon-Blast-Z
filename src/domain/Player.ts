@@ -10,7 +10,7 @@ export class Player{
     public constructor(canvasHeight: number,canvasWidth: number){
         this.canvasHeight = canvasHeight;
         this.canvasWidth = canvasWidth;
-        this.stat = {x: 0,y:0,speed: 5,width: 80,height: 100,vx: 0, vy: 0}
+        this.stat = {x: 0,y:0,speed: 5,width: 80,height: 100,vx: 0, vy: 0,lives: 3};
 
     }
 
@@ -23,6 +23,14 @@ export class Player{
         this.stat.x = Math.max(0,Math.min(this.stat.x,this.canvasWidth-this.stat.width));
         this.stat.y = Math.max(0,Math.min(this.stat.y,this.canvasHeight-this.stat.height)); 
 
+    }
+
+    takeHit(): void {
+        this.stat.lives -= 1;
+    }
+
+    isDead(): boolean {
+        return this.stat.lives <= 0;
     }
 
     
