@@ -17,6 +17,9 @@ export function startGame(canvas: HTMLCanvasElement): void {
 	const heartImage = new Image();
 	heartImage.src = 'images/coeur.png';
 
+	const gokuIcon = new Image();
+	gokuIcon.src = 'images/goku/Goku_pfp.png';
+
 	const enemies: Enemy[] = []; // on met nos ennemis dans un tableau pour stocker tout leur position etc
 	let spawnRate = 2000; // on changera cette valeur en
 	// 	fonction de la difficulter par la suite
@@ -48,7 +51,6 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		}
 	}, spawnRate);
 
-
 	function renderLives(lives: number): void {
 		const heartSize = 40;
 		const margin = 10;
@@ -57,20 +59,20 @@ export function startGame(canvas: HTMLCanvasElement): void {
 			if (i < lives && heartImage.complete) {
 				context.drawImage(
 					heartImage,
-					margin + i * (heartSize + margin),
+					margin + 93 + i * (heartSize + margin),
 					margin,
 					heartSize,
 					heartSize
 				);
-			} 
+			}
 		}
 	}
-
 
 	function render(): void {
 		context.clearRect(0, 0, canvas.width, canvas.height);
 		context.fillRect(0, 0, canvas.width, canvas.height);
 		context.drawImage(backgroundImg, 0, 0, canvas.width, canvas.height);
+		context.drawImage(gokuIcon, 5, 5, 100, 100);
 		renderLives(player.position.lives);
 		for (const ennemy of enemies) {
 			context.drawImage(
@@ -91,9 +93,6 @@ export function startGame(canvas: HTMLCanvasElement): void {
 
 		requestAnimationFrame(render);
 	}
-
-
-	
 
 	gokuImage.addEventListener('load', () => {
 		requestAnimationFrame(render);
