@@ -7,11 +7,11 @@ export class Enemy {
 	height: number;
 	constructor(
 		canvasWidth: number,
-		canvasHeight: number,
+		randomY: number,
 		imageWidth: number,
 		imageHeight: number
 	) {
-		this.pos = { x: canvasWidth, y: canvasHeight };
+		this.pos = { x: canvasWidth, y: randomY };
 		this.speed = 2;
 		this.width = imageWidth;
 		this.height = imageHeight;

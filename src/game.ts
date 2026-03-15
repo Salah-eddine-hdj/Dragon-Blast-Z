@@ -3,7 +3,7 @@ import { Enemy } from './domain/Enemy';
 
 export function startGame(canvas: HTMLCanvasElement): void {
 	const context = canvas.getContext('2d')!;
-	const player = new Player(canvas.width, canvas.height);
+	const player = new Player(canvas.height, canvas.width);
 
 	const gokuImage = new Image();
 	gokuImage.src = 'images/goku/move/move_right.png';
@@ -13,6 +13,9 @@ export function startGame(canvas: HTMLCanvasElement): void {
 
 	const saibaman = new Image();
 	saibaman.src = 'images/saibaman.png';
+
+	const heartImage = new Image();
+	heartImage.src = 'images/coeur.png';
 
 	const enemies: Enemy[] = []; // on met nos ennemis dans un tableau pour stocker tout leur position etc
 	let spawnRate = 2000; // on changera cette valeur en
@@ -37,7 +40,7 @@ export function startGame(canvas: HTMLCanvasElement): void {
 
 	setInterval(() => {
 		// tout les 2 secondes on ajoute a notre tableau un nouveau saibaman
-		const randomY = Math.floor(Math.random() * canvas.height); // canvas heigth represnte le max possible
+		const randomY = Math.floor(Math.random() * (canvas.height - 80)); // canvas height représente le max possible
 		if (enemies.length < 20) {
 			enemies.push(
 				new Enemy(canvas.width, randomY, saibaman.width, saibaman.height)
@@ -45,11 +48,30 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		}
 	}, spawnRate);
 
+
+	function renderLives(lives: number): void {
+		const heartSize = 40;
+		const margin = 10;
+
+		for (let i = 0; i < 3; i++) {
+			if (i < lives && heartImage.complete) {
+				context.drawImage(
+					heartImage,
+					margin + i * (heartSize + margin),
+					margin,
+					heartSize,
+					heartSize
+				);
+			} 
+		}
+	}
+
+
 	function render(): void {
 		context.clearRect(0, 0, canvas.width, canvas.height);
 		context.fillRect(0, 0, canvas.width, canvas.height);
 		context.drawImage(backgroundImg, 0, 0, canvas.width, canvas.height);
-
+		renderLives(player.position.lives);
 		for (const ennemy of enemies) {
 			context.drawImage(
 				saibaman,
@@ -69,6 +91,9 @@ export function startGame(canvas: HTMLCanvasElement): void {
 
 		requestAnimationFrame(render);
 	}
+
+
+	
 
 	gokuImage.addEventListener('load', () => {
 		requestAnimationFrame(render);
