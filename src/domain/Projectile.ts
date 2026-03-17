@@ -12,9 +12,7 @@ export class Projectile {
     }
 
     move(){
-		this.pos.x -= this.speed; 
-        //Pas sûr de ce que ça veut dire vu que 
-        //j'ai récup ça de votre code
+		this.pos.x += this.speed; 
 	}
 
     //Fonction pour gérer le rebond sur les cotés

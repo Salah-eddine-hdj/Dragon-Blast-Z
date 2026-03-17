@@ -61,6 +61,12 @@ export class Player {
 		}
 	}
 
+	attack(key: string): void {
+		if(key===' '){
+			//Ici implémentation spawn projectile
+		}
+	}
+
 	get position(): PlayerStat {
 		return this.stat;
 	}

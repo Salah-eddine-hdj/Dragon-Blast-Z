@@ -2,8 +2,13 @@ import { Player } from './domain/Player';
 import { Enemy } from './domain/Enemy';
 
 export function startGame(canvas: HTMLCanvasElement): void {
+	
+	//Init
+
 	const context = canvas.getContext('2d')!;
 	const player = new Player(canvas.height, canvas.width);
+
+	//Déclaration et affectations constantes images
 
 	const gokuImage = new Image();
 	gokuImage.src = 'images/goku/move/move_right.png';
@@ -20,9 +25,54 @@ export function startGame(canvas: HTMLCanvasElement): void {
 	const gokuIcon = new Image();
 	gokuIcon.src = 'images/goku/Goku_pfp.png';
 
-	const enemies: Enemy[] = []; // on met nos ennemis dans un tableau pour stocker tout leur position etc
-	let spawnRate = 2000; // on changera cette valeur en
-	// 	fonction de la difficulter par la suite
+
+	//Fonctions affichages
+
+	function render(): void {
+		context.clearRect(0, 0, canvas.width, canvas.height);
+		context.fillRect(0, 0, canvas.width, canvas.height);
+		context.drawImage(backgroundImg, 0, 0, canvas.width, canvas.height);
+		context.drawImage(gokuIcon, 5, 5, 100, 100);
+		renderLives(player.position.lives);
+		for (const ennemy of enemies) {
+			context.drawImage(
+				saibaman,
+				ennemy.pos.x,
+				ennemy.pos.y,
+				ennemy.width,
+				ennemy.height
+			);
+		}
+		const pos = player.position;
+		if (gokuImage.complete) {
+			context.drawImage(gokuImage, pos.x, pos.y, pos.width, pos.height);
+		} else {
+			context.fillRect(pos.x, pos.y, pos.width, pos.height);
+		}
+
+		requestAnimationFrame(render);
+	}
+
+	function renderLives(lives: number): void {
+		const heartSize = 40;
+		const margin = 10;
+
+		for (let i = 0; i < 3; i++) {
+			if (i < lives && heartImage.complete) {
+				context.drawImage(
+					heartImage,
+					margin + 93 + i * (heartSize + margin),
+					margin,
+					heartSize,
+					heartSize
+				);
+			}
+		}
+	}
+
+	//Fonctions EventsListeners
+
+		//Event Déplacements
 
 	window.addEventListener('keydown', (e: KeyboardEvent) => {
 		player.setDirection(e.key, true);
@@ -31,6 +81,26 @@ export function startGame(canvas: HTMLCanvasElement): void {
 	window.addEventListener('keyup', (e: KeyboardEvent) => {
 		player.setDirection(e.key, false);
 	});
+
+		//Event Attaque
+
+	window.addEventListener('keypress', (e: KeyboardEvent) => {
+		player.attack(e.key);
+	});
+
+		//Event Load
+
+	gokuImage.addEventListener('load', () => {
+		requestAnimationFrame(render);
+	});
+
+
+	//Fonctions auxilaires
+
+
+	const enemies: Enemy[] = []; // on met nos ennemis dans un tableau pour stocker tout leur position etc
+	let spawnRate = 2000; // on changera cette valeur en
+	// 	fonction de la difficulter par la suite
 
 	setInterval(() => {
 		player.move();
@@ -51,54 +121,11 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		}
 	}, spawnRate);
 
-	function renderLives(lives: number): void {
-		const heartSize = 40;
-		const margin = 10;
-
-		for (let i = 0; i < 3; i++) {
-			if (i < lives && heartImage.complete) {
-				context.drawImage(
-					heartImage,
-					margin + 93 + i * (heartSize + margin),
-					margin,
-					heartSize,
-					heartSize
-				);
-			}
-		}
-	}
-
-	function render(): void {
-		context.clearRect(0, 0, canvas.width, canvas.height);
-		context.fillRect(0, 0, canvas.width, canvas.height);
-		context.drawImage(backgroundImg, 0, 0, canvas.width, canvas.height);
-		context.drawImage(gokuIcon, 5, 5, 100, 100);
-		renderLives(player.position.lives);
-		for (const ennemy of enemies) {
-			context.drawImage(
-				saibaman,
-				ennemy.pos.x,
-				ennemy.pos.y,
-				ennemy.width,
-				ennemy.height
-			);
-		}
-
-		const pos = player.position;
-		if (gokuImage.complete) {
-			context.drawImage(gokuImage, pos.x, pos.y, pos.width, pos.height);
-		} else {
-			context.fillRect(pos.x, pos.y, pos.width, pos.height);
-		}
-
-		requestAnimationFrame(render);
-	}
-
-	gokuImage.addEventListener('load', () => {
-		requestAnimationFrame(render);
-	});
+	//Main Code
 
 	if (gokuImage.complete) {
 		requestAnimationFrame(render);
 	}
+
+	
 }
