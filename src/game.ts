@@ -89,19 +89,24 @@ export function startGame(canvas: HTMLCanvasElement): void {
 
 	window.addEventListener('keydown', (e: KeyboardEvent) => {
 		player.setDirection(e.key, true);
+
 	});
 
 	window.addEventListener('keyup', (e: KeyboardEvent) => {
 		player.setDirection(e.key, false);
+		
+
 	});
 
 		//Event Attaque
 
 	window.addEventListener('keypress', (e: KeyboardEvent) => {
-		const proj = player.attack(e.key, gokuProjectile.height, gokuProjectile.width);
+		const proj = player.attack(e.key, 60, 60);
 		if(proj===null) return;
+		projectiles = projectiles.filter(proj => proj.pos.x <= canvas.width);
 		projectiles.push(proj);
-	});
+
+		});
 
 		//Event Load
 
@@ -119,7 +124,7 @@ export function startGame(canvas: HTMLCanvasElement): void {
 	// 	fonction de la difficulter par la suite
 
 		//Projectiles
-	const projectiles: Projectile[] = []; //Projectiles dans un tab
+	let projectiles: Projectile[] = []; //Projectiles dans un tab
 
 
 
@@ -133,6 +138,7 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		}
 		enemies.splice(0, enemies.length, ...enemies.filter(e => !e.outField())); //... permet de "return les elements du tab"
 		//console.log(enemies);
+		console.log(projectiles);
 	}, 1000 / 60);
 
 	setInterval(() => {
@@ -151,5 +157,6 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		requestAnimationFrame(render);
 	}
 
-	
+
 }
+
