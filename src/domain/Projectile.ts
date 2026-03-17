@@ -3,12 +3,19 @@ import type { Position } from '../../common/Position';
 export class Projectile {
 	pos: Position;
 	speed: number;
+    width: number;
+	height: number;
+
 	constructor(
         canvasWidth: number,
 		canvasHeight: number,
+        imageWidth: number,
+		imageHeight: number
 	){
-        this.speed = 4;
+        this.speed = 8;
         this.pos = { x: canvasWidth, y: canvasHeight };
+        this.width = imageWidth;
+		this.height = imageHeight;
     }
 
     move(){

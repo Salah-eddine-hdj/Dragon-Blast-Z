@@ -1,4 +1,5 @@
 import type { PlayerStat } from '../../common/PlayerStat';
+import { Projectile } from './Projectile';
 
 export class Player {
 	private stat: PlayerStat;
@@ -61,10 +62,13 @@ export class Player {
 		}
 	}
 
-	attack(key: string): void {
+	attack(key: string, width:number, height:number){
 		if(key===' '){
-			//Ici implémentation spawn projectile
+			const proj = new Projectile(this.stat.x, this.stat.y,width,height);
+			return proj;
 		}
+		return null;
+		
 	}
 
 	get position(): PlayerStat {

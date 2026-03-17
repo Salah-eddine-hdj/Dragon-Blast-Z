@@ -1,5 +1,6 @@
 import { Player } from './domain/Player';
 import { Enemy } from './domain/Enemy';
+import { Projectile } from './domain/Projectile';
 
 export function startGame(canvas: HTMLCanvasElement): void {
 	
@@ -25,6 +26,9 @@ export function startGame(canvas: HTMLCanvasElement): void {
 	const gokuIcon = new Image();
 	gokuIcon.src = 'images/goku/Goku_pfp.png';
 
+	const gokuProjectile = new Image();
+	gokuProjectile.src = 'images/goku/attack/kikoha.png';
+
 
 	//Fonctions affichages
 
@@ -41,6 +45,15 @@ export function startGame(canvas: HTMLCanvasElement): void {
 				ennemy.pos.y,
 				ennemy.width,
 				ennemy.height
+			);
+		}
+		for (const proj of projectiles) {
+			context.drawImage(
+				gokuProjectile,
+				proj.pos.x,
+				proj.pos.y,
+				proj.width,
+				proj.height
 			);
 		}
 		const pos = player.position;
@@ -85,7 +98,9 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		//Event Attaque
 
 	window.addEventListener('keypress', (e: KeyboardEvent) => {
-		player.attack(e.key);
+		const proj = player.attack(e.key, gokuProjectile.height, gokuProjectile.width);
+		if(proj===null) return;
+		projectiles.push(proj);
 	});
 
 		//Event Load
@@ -97,15 +112,24 @@ export function startGame(canvas: HTMLCanvasElement): void {
 
 	//Fonctions auxilaires
 
+		//Enemies
 
 	const enemies: Enemy[] = []; // on met nos ennemis dans un tableau pour stocker tout leur position etc
 	let spawnRate = 2000; // on changera cette valeur en
 	// 	fonction de la difficulter par la suite
 
+		//Projectiles
+	const projectiles: Projectile[] = []; //Projectiles dans un tab
+
+
+
 	setInterval(() => {
 		player.move();
 		for (const ennemy of enemies) {
 			ennemy.move();
+		}
+		for (const proj of projectiles) {
+			proj.move();
 		}
 		enemies.splice(0, enemies.length, ...enemies.filter(e => !e.outField())); //... permet de "return les elements du tab"
 		//console.log(enemies);
@@ -117,7 +141,7 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		if (enemies.length < 20) {
 			enemies.push(
 				new Enemy(canvas.width, randomY, saibaman.width, saibaman.height)
-			);
+			);	
 		}
 	}, spawnRate);
 
