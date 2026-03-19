@@ -7,4 +7,6 @@ export interface PlayerStat {
 	vx: number;
 	vy: number;
 	lives: number;
+	targetX: number;
+	targetY: number;
 }

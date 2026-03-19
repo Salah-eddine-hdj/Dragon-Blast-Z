@@ -30,6 +30,7 @@ export function startGame(canvas: HTMLCanvasElement): void {
 	gokuProjectile.src = 'images/goku/attack/kikoha.png';
 
 
+
 	//Fonctions affichages
 
 	function render(): void {
@@ -96,6 +97,29 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		player.setDirection(e.key, false);
 		
 
+	});
+
+	canvas.addEventListener('mousedown', (e: MouseEvent) => {
+		player.resetTarget();
+		player.metModeSouris();;
+		player.setPositionCible(
+			e.offsetX ,
+			e.offsetY 
+		);
+	});
+
+	canvas.addEventListener('mouseup', () => {
+		player.resetTarget();
+		player.enleveModeSouris();
+
+	});
+
+	canvas.addEventListener('mousemove', (e: MouseEvent) => {
+		if (!player.getIsMouseMode) return; 
+		player.setPositionCible(
+			e.offsetX,
+			e.offsetY  
+		);
 	});
 
 		//Event Attaque
