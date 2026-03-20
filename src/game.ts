@@ -1,11 +1,12 @@
 import { Player } from './domain/Player';
 import { Enemy } from './domain/Enemy';
 import { Projectile } from './domain/Projectile';
+import {io} from 'socket.io-client';
 
 export function startGame(canvas: HTMLCanvasElement): void {
 	
 	//Init
-
+	const socket = io('http://localhost:8080');
 	const context = canvas.getContext('2d')!;
 	const player = new Player(canvas.height, canvas.width);
 
@@ -30,7 +31,9 @@ export function startGame(canvas: HTMLCanvasElement): void {
 	gokuProjectile.src = 'images/goku/attack/kikoha.png';
 
 
-
+	socket.on('connect', () => {
+   		console.log('Connecté au serveur !');
+	});
 	//Fonctions affichages
 
 	function render(): void {
