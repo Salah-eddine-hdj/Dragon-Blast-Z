@@ -1,9 +1,10 @@
+import type { Position } from './Position';
+
 export interface ProjectileStat {
-	x: number;
-	y: number;
+	pos: Position;
 	speed: number;
 	vx: number;
 	vy: number;
-    bounce: boolean; //rebondit sur les cotés du canvas
-    homing: boolean; //En mode missile tête chercheuse vers le Joueur
+	bounce: boolean; //rebondit sur les cotés du canvas
+	homing: boolean; //En mode missile tête chercheuse vers le Joueur
 }

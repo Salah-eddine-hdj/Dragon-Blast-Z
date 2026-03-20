@@ -1,35 +1,54 @@
 import type { Position } from '../../common/Position';
+import type { ProjectileStat } from '../../common/ProjectileStat';
 
 export class Projectile {
 	pos: Position;
 	speed: number;
-    width: number;
+	width: number;
 	height: number;
+	vx: number;
+	vy: number;
+	bounce: boolean;
+	homing: boolean;
 
 	constructor(
-        canvasWidth: number,
+		canvasWidth: number,
 		canvasHeight: number,
-        imageWidth: number,
+		imageWidth: number,
 		imageHeight: number
-	){
-        this.speed = 8;
-        this.pos = { x: canvasWidth, y: canvasHeight };
-        this.width = imageWidth;
+	) {
+		this.pos = { x: canvasWidth, y: canvasHeight };
+		this.speed = 8;
+		this.width = imageWidth;
 		this.height = imageHeight;
-    }
-
-    move(){
-		this.pos.x += this.speed; 
+		this.vx = 1; // va a droite par défaut
+		this.vy = 0;
+		this.bounce = false;
+		this.homing = false;
 	}
 
-    //Fonction pour gérer le rebond sur les cotés
-    bounce(){
-        // A FAIRE
-    }
+	get stat(): ProjectileStat {
+		return {
+			pos: this.pos,
+			speed: this.speed,
+			vx: this.vx,
+			vy: this.vy,
+			bounce: this.bounce,
+			homing: this.homing,
+		};
+	}
 
-    //fonction pour gérer le déplacement vers le joueur
-    homing(){
-        // A FAIRE
-    }
+	move() {
+		this.pos.x += this.speed;
+	}
 
+	//Fonction pour gérer le rebond sur les cotés
+	bounceWall() {
+		// A FAIRE
+	}
+
+	//fonction pour gérer le déplacement vers le joueur
+	homingToEnnemy() {
+		// A FAIRE
+	}
 }

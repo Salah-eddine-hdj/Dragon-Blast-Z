@@ -1,10 +1,10 @@
 import { Player } from './domain/Player';
 import { Enemy } from './domain/Enemy';
 import { Projectile } from './domain/Projectile';
-import {io} from 'socket.io-client';
+import { io } from 'socket.io-client';
+import type { GameState } from '../server/types';
 
 export function startGame(canvas: HTMLCanvasElement): void {
-	
 	//Init
 	const socket = io('http://localhost:8080');
 	const context = canvas.getContext('2d')!;
@@ -30,9 +30,19 @@ export function startGame(canvas: HTMLCanvasElement): void {
 	const gokuProjectile = new Image();
 	gokuProjectile.src = 'images/goku/attack/kikoha.png';
 
+	let serverState: GameState = {
+		enemies: [],
+		scores: {},
+		players: {},
+		projectiles: [],
+	};
 
 	socket.on('connect', () => {
-   		console.log('Connecté au serveur !');
+		console.log('Connecté au serveur !');
+	});
+
+	socket.on('game:state', (state: GameState) => {
+		serverState = state;
 	});
 	//Fonctions affichages
 
@@ -42,7 +52,8 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		context.drawImage(backgroundImg, 0, 0, canvas.width, canvas.height);
 		context.drawImage(gokuIcon, 5, 5, 100, 100);
 		renderLives(player.position.lives);
-		for (const ennemy of enemies) {
+		for (const ennemy of serverState.enemies) {
+			//au lieu de dessiner les ennemis depuis une variable local le tab avant on le fait depuis le server
 			context.drawImage(
 				saibaman,
 				ennemy.pos.x,
@@ -51,21 +62,27 @@ export function startGame(canvas: HTMLCanvasElement): void {
 				ennemy.height
 			);
 		}
-		for (const proj of projectiles) {
+		for (const proj of serverState.projectiles) {
+			// pareil qu avec les ennemis
+			context.drawImage(gokuProjectile, proj.pos.x, proj.pos.y, 60, 60);
+		}
+		const playerIds = Object.keys(serverState.players); // on transforme notre map en tab pour le for
+
+		for (const id of playerIds) {
+			// On saute notre propre joueur (on va le dessiner a la fin)
+			if (id === socket.id) continue;
+
+			const autreJoueur = serverState.players[id];
 			context.drawImage(
-				gokuProjectile,
-				proj.pos.x,
-				proj.pos.y,
-				proj.width,
-				proj.height
+				gokuImage,
+				autreJoueur.x,
+				autreJoueur.y,
+				autreJoueur.width,
+				autreJoueur.height
 			);
 		}
 		const pos = player.position;
-		if (gokuImage.complete) {
-			context.drawImage(gokuImage, pos.x, pos.y, pos.width, pos.height);
-		} else {
-			context.fillRect(pos.x, pos.y, pos.width, pos.height);
-		}
+		context.drawImage(gokuImage, pos.x, pos.y, pos.width, pos.height);
 
 		requestAnimationFrame(render);
 	}
@@ -89,71 +106,61 @@ export function startGame(canvas: HTMLCanvasElement): void {
 
 	//Fonctions EventsListeners
 
-		//Event Déplacements
+	//Event Déplacements
 
 	window.addEventListener('keydown', (e: KeyboardEvent) => {
 		player.setDirection(e.key, true);
-
 	});
 
 	window.addEventListener('keyup', (e: KeyboardEvent) => {
 		player.setDirection(e.key, false);
-		
-
 	});
 
 	canvas.addEventListener('mousedown', (e: MouseEvent) => {
 		player.resetTarget();
-		player.metModeSouris();;
-		player.setPositionCible(
-			e.offsetX ,
-			e.offsetY 
-		);
+		player.metModeSouris();
+		player.setPositionCible(e.offsetX, e.offsetY);
 	});
 
 	canvas.addEventListener('mouseup', () => {
 		player.resetTarget();
 		player.enleveModeSouris();
-
 	});
 
 	canvas.addEventListener('mousemove', (e: MouseEvent) => {
-		if (!player.getIsMouseMode) return; 
-		player.setPositionCible(
-			e.offsetX,
-			e.offsetY  
-		);
+		if (!player.getIsMouseMode) return;
+		player.setPositionCible(e.offsetX, e.offsetY);
 	});
 
-		//Event Attaque
+	//Event Attaque
 
 	window.addEventListener('keypress', (e: KeyboardEvent) => {
 		const proj = player.attack(e.key, 60, 60);
-		if(proj===null) return;
-		projectiles = projectiles.filter(proj => proj.pos.x <= canvas.width);
-		projectiles.push(proj);
+		if (proj === null) return;
+		socket.emit('player:shoot', proj.stat); // on envoie le ProjectileStat au serveur
+	});
 
-		});
-
-		//Event Load
+	//Event Load
 
 	gokuImage.addEventListener('load', () => {
 		requestAnimationFrame(render);
 	});
 
+	setInterval(() => {
+		player.move();
+		socket.emit('player:move', player.position);
+	}, 1000 / 60);
 
 	//Fonctions auxilaires
 
-		//Enemies
-
+	//Enemies
+	/*
 	const enemies: Enemy[] = []; // on met nos ennemis dans un tableau pour stocker tout leur position etc
 	let spawnRate = 2000; // on changera cette valeur en
 	// 	fonction de la difficulter par la suite
 
-		//Projectiles
+	//Projectiles
 	let projectiles: Projectile[] = []; //Projectiles dans un tab
-
-
 
 	setInterval(() => {
 		player.move();
@@ -174,16 +181,13 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		if (enemies.length < 20) {
 			enemies.push(
 				new Enemy(canvas.width, randomY, saibaman.width, saibaman.height)
-			);	
+			);
 		}
 	}, spawnRate);
+*/
 
 	//Main Code
-
 	if (gokuImage.complete) {
 		requestAnimationFrame(render);
 	}
-
-
 }
-
