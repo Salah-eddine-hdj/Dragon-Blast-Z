@@ -1,5 +1,5 @@
-import type { PlayerStat } from '../../common/PlayerStat';
-import { Projectile } from './Projectile';
+import type { PlayerStat } from '../../common/PlayerStat.ts';
+import { Projectile } from './Projectile.ts';
 
 export class Player {
 	private stat: PlayerStat;

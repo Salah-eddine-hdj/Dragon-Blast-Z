@@ -1,6 +1,3 @@
-import { Player } from './domain/Player';
-import { Enemy } from './domain/Enemy';
-import { Projectile } from './domain/Projectile';
 import { io } from 'socket.io-client';
 import type { GameState } from '../server/types';
 
@@ -8,7 +5,6 @@ export function startGame(canvas: HTMLCanvasElement): void {
 	//Init
 	const socket = io('http://localhost:8080');
 	const context = canvas.getContext('2d')!;
-	const player = new Player(canvas.height, canvas.width);
 
 	//Déclaration et affectations constantes images
 
@@ -44,14 +40,22 @@ export function startGame(canvas: HTMLCanvasElement): void {
 	socket.on('game:state', (state: GameState) => {
 		serverState = state;
 	});
+
+
+	socket.on('game:init', (state: GameState) => {
+		serverState = state;
+		requestAnimationFrame(render);
+	});
+
+
 	//Fonctions affichages
 
 	function render(): void {
+		console.log('Players :', Object.keys(serverState.players));
 		context.clearRect(0, 0, canvas.width, canvas.height);
 		context.fillRect(0, 0, canvas.width, canvas.height);
 		context.drawImage(backgroundImg, 0, 0, canvas.width, canvas.height);
 		context.drawImage(gokuIcon, 5, 5, 100, 100);
-		renderLives(player.position.lives);
 		for (const ennemy of serverState.enemies) {
 			//au lieu de dessiner les ennemis depuis une variable local le tab avant on le fait depuis le server
 			context.drawImage(
@@ -81,9 +85,13 @@ export function startGame(canvas: HTMLCanvasElement): void {
 				autreJoueur.height
 			);
 		}
-		const pos = player.position;
-		context.drawImage(gokuImage, pos.x, pos.y, pos.width, pos.height);
+		for (const [id, pos] of Object.entries(serverState.players)) {
+            context.drawImage(gokuImage, pos.x, pos.y, pos.width, pos.height);
 
+            if (id === socket.id) {
+                renderLives(pos.lives);
+            }
+        }
 		requestAnimationFrame(render);
 	}
 
@@ -109,12 +117,15 @@ export function startGame(canvas: HTMLCanvasElement): void {
 	//Event Déplacements
 
 	window.addEventListener('keydown', (e: KeyboardEvent) => {
-		player.setDirection(e.key, true);
+		console.log('keydown envoyé :', e.key);
+        socket.emit('player:keydown', e.key);
 	});
 
 	window.addEventListener('keyup', (e: KeyboardEvent) => {
-		player.setDirection(e.key, false);
+        socket.emit('player:keyup', e.key);
 	});
+
+	/*
 
 	canvas.addEventListener('mousedown', (e: MouseEvent) => {
 		player.resetTarget();
@@ -127,17 +138,29 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		player.enleveModeSouris();
 	});
 
+	
+
 	canvas.addEventListener('mousemove', (e: MouseEvent) => {
 		if (!player.getIsMouseMode) return;
 		player.setPositionCible(e.offsetX, e.offsetY);
 	});
 
+	*/
+
 	//Event Attaque
 
 	window.addEventListener('keypress', (e: KeyboardEvent) => {
-		const proj = player.attack(e.key, 60, 60);
-		if (proj === null) return;
-		socket.emit('player:shoot', proj.stat); // on envoie le ProjectileStat au serveur
+		if (e.key !== ' ') return;
+        const myPlayer = serverState.players[socket.id!];
+		socket.emit('player:shoot', {
+            pos: { x: myPlayer.x + myPlayer.width, y: myPlayer.y + myPlayer.height / 2 },
+            vx: 1,
+            vy: 0,
+            speed: 8,
+            width: 60,
+            height: 60,
+        });
+
 	});
 
 	//Event Load
@@ -146,11 +169,7 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		requestAnimationFrame(render);
 	});
 
-	setInterval(() => {
-		player.move();
-		socket.emit('player:move', player.position);
-	}, 1000 / 60);
-
+	
 	//Fonctions auxilaires
 
 	//Enemies

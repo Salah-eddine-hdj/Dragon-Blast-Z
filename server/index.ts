@@ -1,8 +1,9 @@
 import http from 'http';
 import { Server } from 'socket.io';
-import type { PlayerStat } from '../common/PlayerStat';
-import type { ProjectileStat } from '../common/ProjectileStat';
+import type { PlayerStat } from '../common/PlayerStat.ts';
+import type { ProjectileStat } from '../common/ProjectileStat.ts';
 import type { EnemyState, ProjectileState, GameState } from './types';
+import  { Player } from '../src/domain/Player.ts';
 
 const ENEMY_SPEED = 2;
 const PORT = process.env.PORT || '8080';
@@ -19,6 +20,7 @@ const gameState: GameState = {
 
 let enemyIdCounter = 0;
 let projectileIdCounter = 0;
+const players = new Map<string, Player>();
 
 //fonction de spawn de game .ts
 setInterval(() => {
@@ -33,6 +35,13 @@ setInterval(() => {
 
 // --- Boucle de jeu 60fps ---
 setInterval(() => {
+
+	players.forEach((player, id) => {
+        player.move();
+        gameState.players[id] = player.position;
+    });
+    
+    console.log('Players dans gameState serveur:', Object.keys(gameState.players));
 	for (const enemy of gameState.enemies) enemy.pos.x -= ENEMY_SPEED;
 
 	for (const proj of gameState.projectiles) {
@@ -64,7 +73,7 @@ setInterval(() => {
 	// Nettoyage hors canvas
 	gameState.enemies = gameState.enemies.filter(e => e.pos.x + e.width > 0);
 	gameState.projectiles = gameState.projectiles.filter(
-		p => p.pos.x >= 0 && p.pos.x <= 800
+		p => p.pos.x >= 0 && p.pos.x <= 1024
 	);
 
 	io.emit('game:state', gameState);
@@ -72,10 +81,23 @@ setInterval(() => {
 
 // --- Connexions ---
 io.on('connection', socket => {
+	console.log(`Nouvelle connexion : ${socket.id}`);
+
+	const newPlayer = new Player(1024, 572);
+	players.set(socket.id, newPlayer);
 	gameState.scores[socket.id] = 0;
-	socket.on('player:move', (pos: PlayerStat) => {
-		gameState.players[socket.id] = pos;
-	});
+	
+
+	socket.emit('game:init', gameState);
+
+
+	socket.on('player:keydown', (key: string) => {
+        players.get(socket.id)?.setDirection(key, true);
+    });
+
+	socket.on('player:keyup', (key: string) => {
+        players.get(socket.id)?.setDirection(key, false);
+    });
 
 	socket.on('player:shoot', (proj: ProjectileStat) => {
 		gameState.projectiles.push({
@@ -85,9 +107,13 @@ io.on('connection', socket => {
 		});
 	});
 
+
+
 	socket.on('disconnect', () => {
+		players.delete(socket.id);
 		delete gameState.players[socket.id];
 		delete gameState.scores[socket.id];
+		console.log(`Déconnexion : ${socket.id}`);
 	});
 });
 
