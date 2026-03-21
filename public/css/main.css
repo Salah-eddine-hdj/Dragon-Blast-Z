@@ -11,9 +11,9 @@ body {
 
 body {
     background: rgba(14, 16, 20, 1);
-    background-image: url("../images/autres/menu.png");
-    background-repeat: no-repeat;
-    background-size: cover;
+    background-image: url("../images/autres/fondGlobal.avif");
+    background-repeat: repeat;
+    background-size: auto 100vh;
     background-position: center;
 }
 
@@ -33,11 +33,26 @@ h1 em {
     display: none;
 }
 
+
+/*Menu et boutons*/
+
+.logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.logo img {
+    width: 80%;
+    height: auto;
+}
+
 #menu-container {
     display: flex;
     justify-content: center;
     align-items: center;
     height: 100vh;
+    margin-top: -10%;
 }
 
 .button {
@@ -49,12 +64,21 @@ h1 em {
     cursor: pointer;
 }
 
-.menu-button {
+#menu-button {
     padding: 1em 2em;
-    font-size: clamp(16px, 2vw, 28px);
     cursor: pointer;
     /*A suivre pour des buttons plus dragon ball entre guillements*/
+    border: black solid 5px;
+    background-color: orange;
+    color: red;
+    font-weight: bold;
+    font-size: clamp(24px, 3vw, 48px);
+    -webkit-text-stroke: 2px black;
+    text-shadow: 2px 2px 0 black, -2px -2px 0 black, 2px -2px 0 black, -2px 2px 0 black, 4px 4px 0 black;
 }
+
+
+/*Credits*/
 
 #img-credits img {
     position: absolute;
@@ -92,6 +116,9 @@ h1 em {
     height: 100%;
 }
 
+
+/*Scoreboard*/
+
 #scoreboard {
     position: absolute;
     left: 50%;
@@ -107,6 +134,9 @@ h1 em {
     color: maroon;
     line-height: 2;
 }
+
+
+/*Affichage des pages*/
 
 .page {
     display: none;
