@@ -62,6 +62,7 @@ h1 em {
 }
 
 #menu-button {
+    display: flex;
     padding: 0.8em 1.5em; 
     border: black solid 4px;
     background-color: orange;
