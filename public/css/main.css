@@ -3,28 +3,19 @@
 }
 
 html,
-
-
 body {
-    width: 100vw;
-    height: 100vh;
-    overflow: hidden; 
-    background: rgba(14, 16, 20, 1);
-    color: #acb2b8;
-    font-size: 14px;
-    font-family: 'Motiva Sans', Helvetica, Arial, sans-serif;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background-image: url("../images/autres/menu.png");
-    background-repeat: no-repeat;
-    background-size: cover;            
-    background-position: center; 
-    image-rendering: pixelated;
+    margin: 0;
+    padding: 0;
+    height: 100%;
 }
 
-
+body {
+    background: rgba(14, 16, 20, 1);
+    background-image: url("../images/autres/menu.png");
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+}
 
 h1 em {
     font-style: normal;
@@ -40,72 +31,84 @@ h1 em {
     left: 0;
     border: none;
     display: none;
-
 }
 
-.button{
-  display: flex;
-  flex-direction: column; 
-  gap: 20px;             
-  padding: 15px 40px;
-  font-size: 20px;
-  cursor: pointer; 
+#menu-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.button {
+    display: flex;
+    flex-direction: column;
+    gap: 2vh;
+    padding: 15px 40px;
+    font-size: 20px;
+    cursor: pointer;
 }
 
 .menu-button {
-  padding: 15px 40px;
-  font-size: 20px;
-  cursor: pointer;
-  /*A suivre pour des buttons plus dragon ball entre guillements*/
+    padding: 1em 2em;
+    font-size: clamp(16px, 2vw, 28px);
+    cursor: pointer;
+    /*A suivre pour des buttons plus dragon ball entre guillements*/
 }
 
-#img-credits img{   
+#img-credits img {
     position: absolute;
-    left: 30%;       
-    top:auto; 
-    bottom: -22%; 
-    transform: translate(-40%, -50%); 
-    width: 620px;        
-    height: auto;        
-    image-rendering: pixelated; 
-
+    left: 40%;
+    bottom: 2%;
+    transform: translate(-40%, -50%);
+    max-width: 600px;
+    width: 50%;
+    height: auto;
+    image-rendering: pixelated;
 }
-
 
 #credits {
     position: absolute;
-    right: 20%;      
-    bottom: 15%;  
-    width: 500px;
-    background-color: beige; 
-    border: 6px solid; 
-    padding: 20px;
-    box-shadow: 10px 10px 0px darkred; 
-    
-    /*style du texte*/
-    font-size: 250%;
-    color: maroon;
-    line-height: 2;
+    right: 20%;
+    bottom: 10%;
+    width: 50%;
+    max-width: 600px;
+    background-color: beige;
+    border: 6px solid;
+    padding: 2vh;
+    box-shadow: 10px 10px 0px darkred;
+    font-size: clamp(16px, 2vw, 28px);
 }
 
-#scoreboard{
+#menu-credits {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 2vh;
+    width: 90%;
+    max-width: 1200px;
+    margin: 0 auto;
+    height: 100%;
+}
+
+#scoreboard {
     position: absolute;
-    right: 40%;      
-    bottom: 15%;  
-    width: 500px;
-    background-color: beige; 
-    border: 6px solid; 
-    padding: 20px;
-    box-shadow: 10px 10px 0px darkred; 
-    
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 10%;
+    background-color: beige;
+    border: 6px solid;
+    width: min(90%, 500px);
+    padding: 2vh;
+    box-shadow: 10px 10px 0px darkred;
     /*style du texte*/
-    font-size: 250%;
+    font-size: clamp(16px, 2vw, 28px);
     color: maroon;
     line-height: 2;
 }
 
-
-.page{
+.page {
     display: none;
 }
 
