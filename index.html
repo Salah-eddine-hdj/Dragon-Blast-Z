@@ -2,17 +2,17 @@
 <html>
 
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-	<title>Menu Accueil</title>
-	<script src="src/main.ts" defer></script>
+    <title>Menu Accueil</title>
+    <script src="src/main.ts" defer></script>
 
-	<link rel="stylesheet" href="css/main.css" />
+    <link rel="stylesheet" href="css/main.css" />
 
 
-	<script type="module" src="src/main.ts"></script>
-	<!--
+    <script type="module" src="src/main.ts"></script>
+    <!--
 	NB: avec Vite on met directement notre fichier ts en src de la balise script ci-dessus
 	mais ce n'est pas le .ts qui est vraiment chargé par le navigateur, Vite le compile à la volée
 	cf. https://vite.dev/guide/features#html
@@ -20,54 +20,56 @@
 </head>
 
 <body>
-	
-	<!--<h1><em>JSAÉ</em> / TP1 - Canvas</h1>-->
-	<canvas class="gameCanvas" width="1024" height="572"></canvas>
-	<div id="menu-main" class="page active">
-		<div id="menu-container">
-			<div class="button">
-				<button class="new">NEW GAME</button>
-				<button class="options">OPTIONS</button>
-				<button class="scoreboard">BEST SCORE</button>
-				<button class="credits">CREDITS</button>
-			</div>
-		</div>
-	</div>
 
-	<div id="menu-credit" class="page">
-		<div id="img-credits">
-			<img src="images/autres/credit.png" alt="Z-team">
-		</div>
-		<div id="credits">
-			<h3>Développeurs</h3>
-			<ul>
-				<li>Isshak Abdelali</li>
-				<li>Kylian Allard Guerente</li>
-				<li>Salah-Eddine Houaidj</li>
-			</ul>
-			<h3>Univers et personnages</h3>
-			<p>Akira Toriyama</p>
-		</div>
-	</div>
 
-	<div id="menu-option" class="page">
-		<div id="option">
-			<ul>
-				<li>Option 1</li>
-				<li>Option 2</li>
-				<li>Option 3</li>
-			</ul>
-		</div>
-	</div>
+    <!--<h1><em>JSAÉ</em> / TP1 - Canvas</h1>-->
+    <canvas class="gameCanvas" width="1024" height="572"></canvas>
+    <div id="menu-main" class="page active">
+        <div id="menu-container">
+            <div class="button">
+                <button class="new">NEW GAME</button>
+                <button class="options">OPTIONS</button>
+                <button class="scoreboard">BEST SCORE</button>
+                <button class="credits">CREDITS</button>
+            </div>
+        </div>
+    </div>
 
-	<div id="menu-scoreboard" class="page">
-		<div id="scoreboard">
-			<ul>
-				<li>Score1</li>
-				<li>score2</li>
-				<li>score2</li>
-			</ul>
-		</div>
-	</div>
+    <div id="menu-credit" class="page">
+        <div id="img-credits">
+            <img src="images/autres/credit.png" alt="Z-team">
+        </div>
+        <div id="credits">
+            <h3>Développeurs</h3>
+            <ul>
+                <li>Isshak Abdelali</li>
+                <li>Kylian Allard Guerente</li>
+                <li>Salah-Eddine Houaidj</li>
+            </ul>
+            <h3>Univers et personnages</h3>
+            <p>Akira Toriyama</p>
+        </div>
+    </div>
+
+    <div id="menu-option" class="page">
+        <div id="option">
+            <ul>
+                <li>Option 1</li>
+                <li>Option 2</li>
+                <li>Option 3</li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="menu-scoreboard" class="page">
+        <div id="scoreboard">
+            <ul>
+                <li>Score1</li>
+                <li>score2</li>
+                <li>score2</li>
+            </ul>
+        </div>
+    </div>
 </body>
+
 </html>
