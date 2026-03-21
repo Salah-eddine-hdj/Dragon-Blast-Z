@@ -59,8 +59,7 @@ h1 em {
   /*A suivre pour des buttons plus dragon ball entre guillements*/
 }
 
-#img-credits img{
-    display: none;      
+#img-credits img{   
     position: absolute;
     left: 30%;       
     top:auto; 
@@ -74,7 +73,6 @@ h1 em {
 
 
 #credits {
-    display: none; 
     position: absolute;
     right: 20%;      
     bottom: 15%;  
@@ -91,7 +89,6 @@ h1 em {
 }
 
 #scoreboard{
-    display: none;
     position: absolute;
     right: 40%;      
     bottom: 15%;  
@@ -108,4 +105,10 @@ h1 em {
 }
 
 
+.page{
+    display: none;
+}
 
+.page.active {
+    display: block;
+}
