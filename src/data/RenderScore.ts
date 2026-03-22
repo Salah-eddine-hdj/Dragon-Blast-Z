@@ -15,6 +15,42 @@ const digitSprites: Record<
 	'8': { sx: 33, sy: 494, width: 16, height: 15 },
 	'9': { sx: 65, sy: 494, width: 16, height: 15 },
 };
+const spritesLetters: Record<
+	string,
+	{ sx: number; sy: number; width: number; height: number }
+> = {
+	s: { sx: 261, sy: 329, width: 10, height: 13 },
+	c: { sx: 283, sy: 287, width: 10, height: 13 },
+	o: { sx: 285, sy: 315, width: 10, height: 13 },
+	r: { sx: 317, sy: 315, width: 10, height: 13 },
+	e: { sx: 305, sy: 287, width: 8, height: 13 },
+};
+
+function renderTextScore(
+	context: CanvasRenderingContext2D,
+	texte: string,
+	startX: number,
+	startY: number
+): void {
+	const scale = 3;
+	let currentX = startX;
+
+	for (const letter of texte) {
+		const sprite = spritesLetters[letter];
+		context.drawImage(
+			images.button,
+			sprite.sx,
+			sprite.sy,
+			sprite.width,
+			sprite.height,
+			currentX,
+			startY,
+			sprite.width * scale,
+			sprite.height * scale
+		);
+		currentX += sprite.width * scale + 2;
+	}
+}
 
 export function renderScore(
 	context: CanvasRenderingContext2D,
@@ -24,7 +60,7 @@ export function renderScore(
 ): void {
 	const scale = 3;
 	let currentX = startX;
-
+	renderTextScore(context, 'score', 1920 / 2 - 100, 20);
 	for (const digit of String(score)) {
 		const sprite = digitSprites[digit];
 		context.drawImage(

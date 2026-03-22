@@ -69,7 +69,7 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		}
 		// affiche le  score
 		const score = serverState.scores[socket.id!] || 0;
-		renderScore(context, score, canvas.width / 2, 20);
+		renderScore(context, score, canvas.width / 2 + 75, 20);
 		requestAnimationFrame(render);
 	}
 
