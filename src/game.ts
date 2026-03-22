@@ -1,30 +1,11 @@
 import { io } from 'socket.io-client';
 import type { GameState } from '../server/types';
+import { images } from './data/images';
 
 export function startGame(canvas: HTMLCanvasElement): void {
 	//Init
 	const socket = io('http://localhost:8080');
 	const context = canvas.getContext('2d')!;
-
-	//Déclaration et affectations constantes images
-
-	const gokuImage = new Image();
-	gokuImage.src = 'images/goku/move/move_right.png';
-
-	const backgroundImg = new Image();
-	backgroundImg.src = 'images/background/b2.png';
-
-	const saibaman = new Image();
-	saibaman.src = 'images/saibaman.png';
-
-	const heartImage = new Image();
-	heartImage.src = 'images/coeur.png';
-
-	const gokuIcon = new Image();
-	gokuIcon.src = 'images/goku/Goku_pfp.png';
-
-	const gokuProjectile = new Image();
-	gokuProjectile.src = 'images/goku/attack/kikoha.png';
 
 	let serverState: GameState = {
 		enemies: [],
@@ -51,12 +32,12 @@ export function startGame(canvas: HTMLCanvasElement): void {
 	function render(): void {
 		context.clearRect(0, 0, canvas.width, canvas.height);
 		context.fillRect(0, 0, canvas.width, canvas.height);
-		context.drawImage(backgroundImg, 0, 0, canvas.width, canvas.height);
-		context.drawImage(gokuIcon, 5, 5, 100, 100);
+		context.drawImage(images.background, 0, 0, canvas.width, canvas.height);
+		context.drawImage(images.gokuIcon, 5, 5, 100, 100);
 		for (const ennemy of serverState.enemies) {
 			//au lieu de dessiner les ennemis depuis une variable local le tab avant on le fait depuis le server
 			context.drawImage(
-				saibaman,
+				images.saibaman,
 				ennemy.pos.x,
 				ennemy.pos.y,
 				ennemy.width,
@@ -65,7 +46,7 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		}
 		for (const proj of serverState.projectiles) {
 			// pareil qu avec les ennemis
-			context.drawImage(gokuProjectile, proj.pos.x, proj.pos.y, 60, 60);
+			context.drawImage(images.projectile, proj.pos.x, proj.pos.y, 60, 60);
 		}
 		const playerIds = Object.keys(serverState.players); // on transforme notre map en tab pour le for
 
@@ -75,7 +56,7 @@ export function startGame(canvas: HTMLCanvasElement): void {
 
 			const autreJoueur = serverState.players[id];
 			context.drawImage(
-				gokuImage,
+				images.goku,
 				autreJoueur.x,
 				autreJoueur.y,
 				autreJoueur.width,
@@ -83,7 +64,7 @@ export function startGame(canvas: HTMLCanvasElement): void {
 			);
 		}
 		for (const [id, pos] of Object.entries(serverState.players)) {
-			context.drawImage(gokuImage, pos.x, pos.y, pos.width, pos.height);
+			context.drawImage(images.goku, pos.x, pos.y, pos.width, pos.height);
 
 			if (id === socket.id) {
 				renderLives(pos.lives);
@@ -97,9 +78,9 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		const margin = 10;
 
 		for (let i = 0; i < 3; i++) {
-			if (i < lives && heartImage.complete) {
+			if (i < lives && images.heart.complete) {
 				context.drawImage(
-					heartImage,
+					images.heart,
 					margin + 93 + i * (heartSize + margin),
 					margin,
 					heartSize,
@@ -163,14 +144,14 @@ export function startGame(canvas: HTMLCanvasElement): void {
 
 	//Event Load
 
-	gokuImage.addEventListener('load', () => {
+	images.goku.addEventListener('load', () => {
 		requestAnimationFrame(render);
 	});
 
 	//Fonctions auxilaires
 
 	//Main Code
-	if (gokuImage.complete) {
+	if (images.goku.complete) {
 		requestAnimationFrame(render);
 	}
 }
