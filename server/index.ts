@@ -34,7 +34,7 @@ setInterval(() => {
 			y: Math.floor(Math.random() * (CANVAS_HEIGHT - 80)),
 		},
 		width: 60,
-		height: 60, //probleme avec les saibamans qui apparaisent minucules dont know why
+		height: 60,
 	});
 }, 2000);
 
@@ -67,7 +67,7 @@ setInterval(() => {
 					p => p.id !== proj.id
 				);
 				gameState.scores[proj.ownerId] =
-					(gameState.scores[proj.ownerId] ?? 0) + 1;
+					(gameState.scores[proj.ownerId] || 0) + 1;
 				break;
 			}
 		}

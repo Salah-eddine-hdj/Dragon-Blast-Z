@@ -6,6 +6,7 @@ export const images = {
 	gokuIcon: new Image(),
 	projectile: new Image(),
 	button: new Image(),
+	vegeta: new Image(),
 };
 
 images.goku.src = 'images/goku/move/move_right.png';
@@ -15,3 +16,4 @@ images.heart.src = 'images/coeur.png';
 images.gokuIcon.src = 'images/goku/Goku_pfp.png';
 images.projectile.src = 'images/goku/attack/kikoha.png';
 images.button.src = 'images/button.png';
+images.vegeta.src = 'images/vegeta/attack/attack_right.png';

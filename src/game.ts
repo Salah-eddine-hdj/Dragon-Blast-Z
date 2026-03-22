@@ -45,26 +45,13 @@ export function startGame(canvas: HTMLCanvasElement): void {
 			// pareil qu avec les ennemis
 			context.drawImage(images.projectile, proj.pos.x, proj.pos.y, 60, 60);
 		}
-		const playerIds = Object.keys(serverState.players); // on transforme notre map en tab pour le for
 
-		for (const id of playerIds) {
-			// On saute notre propre joueur (on va le dessiner a la fin)
-			if (id === socket.id) continue;
-
-			const autreJoueur = serverState.players[id];
-			context.drawImage(
-				images.goku,
-				autreJoueur.x,
-				autreJoueur.y,
-				autreJoueur.width,
-				autreJoueur.height
-			);
-		}
 		for (const [id, pos] of Object.entries(serverState.players)) {
-			context.drawImage(images.goku, pos.x, pos.y, pos.width, pos.height);
-
 			if (id === socket.id) {
+				context.drawImage(images.goku, pos.x, pos.y, pos.width, pos.height);
 				renderLives(pos.lives);
+			} else {
+				context.drawImage(images.vegeta, pos.x, pos.y, pos.width, pos.height);
 			}
 		}
 		// affiche le  score
