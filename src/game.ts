@@ -1,6 +1,7 @@
 import { io } from 'socket.io-client';
 import type { GameState } from '../server/types';
 import { images } from './data/images';
+import { renderScore } from './data/RenderScore';
 
 export function startGame(canvas: HTMLCanvasElement): void {
 	canvas.width = canvas.offsetWidth; //a voir par la suite pour le rendu in game(probleme au niveau) des hitbox css qui etire le canvas etc
@@ -66,6 +67,9 @@ export function startGame(canvas: HTMLCanvasElement): void {
 				renderLives(pos.lives);
 			}
 		}
+		// affiche le  score
+		const score = serverState.scores[socket.id!] || 0;
+		renderScore(context, score, canvas.width / 2, 20);
 		requestAnimationFrame(render);
 	}
 
