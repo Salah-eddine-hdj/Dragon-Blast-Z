@@ -3,6 +3,8 @@ import type { GameState } from '../server/types';
 import { images } from './data/images';
 
 export function startGame(canvas: HTMLCanvasElement): void {
+	canvas.width = canvas.offsetWidth; //a voir par la suite pour le rendu in game(probleme au niveau) des hitbox css qui etire le canvas etc
+	canvas.height = canvas.offsetHeight;
 	//Init
 	const socket = io('http://localhost:8080');
 	const context = canvas.getContext('2d')!;
@@ -36,13 +38,7 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		context.drawImage(images.gokuIcon, 5, 5, 100, 100);
 		for (const ennemy of serverState.enemies) {
 			//au lieu de dessiner les ennemis depuis une variable local le tab avant on le fait depuis le server
-			context.drawImage(
-				images.saibaman,
-				ennemy.pos.x,
-				ennemy.pos.y,
-				ennemy.width,
-				ennemy.height
-			);
+			context.drawImage(images.saibaman, ennemy.pos.x, ennemy.pos.y, 60, 60);
 		}
 		for (const proj of serverState.projectiles) {
 			// pareil qu avec les ennemis

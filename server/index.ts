@@ -1,12 +1,14 @@
 import http from 'http';
 import { Server } from 'socket.io';
-import type { PlayerStat } from '../common/PlayerStat.ts';
 import type { ProjectileStat } from '../common/ProjectileStat.ts';
-import type { EnemyState, ProjectileState, GameState } from './types';
+import type { EnemyState, GameState } from './types';
 import { Player } from '../src/domain/Player.ts';
+import type { Hitbox } from '../common/Hitbox.ts';
 
 const ENEMY_SPEED = 2;
 const PORT = process.env.PORT || '8080';
+const CANVAS_WIDTH = 1920; //pour gerer le probleme des hitbox mieux que davoir les valeurs en durs
+const CANVAS_HEIGHT = 914;
 
 const httpServer = http.createServer();
 const io = new Server(httpServer, { cors: { origin: '*' } });
@@ -27,9 +29,12 @@ setInterval(() => {
 	if (gameState.enemies.length >= 20) return;
 	gameState.enemies.push({
 		id: `${enemyIdCounter++}`,
-		pos: { x: 1024, y: Math.floor(Math.random() * (572 - 80)) },
-		width: 1640,
-		height: 664, //probleme avec les saibamans qui apparaisent minucules dont know why
+		pos: {
+			x: CANVAS_WIDTH,
+			y: Math.floor(Math.random() * (CANVAS_HEIGHT - 80)),
+		},
+		width: 60,
+		height: 60, //probleme avec les saibamans qui apparaisent minucules dont know why
 	});
 }, 2000);
 
@@ -39,11 +44,6 @@ setInterval(() => {
 		player.move();
 		gameState.players[id] = player.position;
 	});
-
-	console.log(
-		'Players dans gameState serveur:',
-		Object.keys(gameState.players)
-	);
 	for (const enemy of gameState.enemies) enemy.pos.x -= ENEMY_SPEED;
 
 	for (const proj of gameState.projectiles) {
@@ -54,11 +54,12 @@ setInterval(() => {
 	// Collisions projectile -> ennemi
 	for (const proj of gameState.projectiles) {
 		for (const enemy of gameState.enemies) {
+			const hb = getEnemyHitbox(enemy);
 			const hit =
-				proj.pos.x < enemy.pos.x + enemy.width &&
-				proj.pos.x + 10 > enemy.pos.x &&
-				proj.pos.y < enemy.pos.y + enemy.height &&
-				proj.pos.y + 10 > enemy.pos.y;
+				proj.pos.x < hb.pos.x + hb.width &&
+				proj.pos.x + proj.width > hb.pos.x &&
+				proj.pos.y < hb.pos.y + hb.height &&
+				proj.pos.y + proj.height > hb.pos.y;
 
 			if (hit) {
 				gameState.enemies = gameState.enemies.filter(e => e.id !== enemy.id);
@@ -75,7 +76,7 @@ setInterval(() => {
 	// Nettoyage hors canvas
 	gameState.enemies = gameState.enemies.filter(e => e.pos.x + e.width > 0);
 	gameState.projectiles = gameState.projectiles.filter(
-		p => p.pos.x >= 0 && p.pos.x <= 1024
+		p => p.pos.x >= 0 && p.pos.x <= CANVAS_WIDTH
 	);
 
 	io.emit('game:state', gameState);
@@ -85,7 +86,7 @@ setInterval(() => {
 io.on('connection', socket => {
 	console.log(`Nouvelle connexion : ${socket.id}`);
 
-	const newPlayer = new Player(1024, 572);
+	const newPlayer = new Player(CANVAS_HEIGHT, CANVAS_WIDTH);
 	players.set(socket.id, newPlayer);
 	gameState.scores[socket.id] = 0;
 
@@ -118,3 +119,12 @@ io.on('connection', socket => {
 httpServer.listen(PORT, () => {
 	console.log(`Serveur lancé sur http://localhost:${PORT}`);
 });
+
+function getEnemyHitbox(enemy: EnemyState): Hitbox {
+	const padding = 8;
+	return {
+		pos: { x: enemy.pos.x + padding, y: enemy.pos.y + padding },
+		width: enemy.height - padding * 2,
+		height: enemy.width - padding * 2,
+	};
+}

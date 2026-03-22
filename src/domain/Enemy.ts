@@ -33,8 +33,8 @@ export class Enemy implements Colision {
 				x: this.pos.x + padding, // on ajoute le padding pour faire en sorte de pas toucher en tappant lextremite de limage mais le centre
 				y: this.pos.y + padding,
 			},
-			width: this.width - padding * 2,
-			height: this.height - padding * 2,
+			width: 60 - padding * 2,
+			height: 60 - padding * 2,
 		};
 	}
 }
