@@ -5,7 +5,7 @@ export class Player {
 	private stat: PlayerStat;
 	private canvasHeight: number;
 	private canvasWidth: number;
-	private ModeSouris: boolean = false; 
+	private ModeSouris: boolean = false;
 
 	public constructor(canvasHeight: number, canvasWidth: number) {
 		this.canvasHeight = canvasHeight;
@@ -19,13 +19,12 @@ export class Player {
 			vx: 0,
 			vy: 0,
 			lives: 3,
-			targetX: 0, 
-    		targetY: canvasHeight / 2
+			targetX: 0,
+			targetY: canvasHeight / 2,
 		};
 	}
 
 	move(): void {
-
 		// gere le dep de la souris
 
 		if (this.ModeSouris) {
@@ -33,10 +32,7 @@ export class Player {
 			const dy = this.stat.targetY - this.stat.y;
 			const distance = Math.sqrt(dx * dx + dy * dy);
 
-			
-
 			if (distance > this.stat.speed) {
-				
 				this.stat.x += (dx / distance) * this.stat.speed;
 				this.stat.y += (dy / distance) * this.stat.speed;
 			} else {
@@ -47,11 +43,17 @@ export class Player {
 			// Déplacement clavier
 			this.stat.x += this.stat.vx * this.stat.speed;
 			this.stat.y += this.stat.vy * this.stat.speed;
-}
+		}
 
-		this.stat.x = Math.max(0, Math.min(this.stat.x, this.canvasWidth - this.stat.width));
-		this.stat.y = Math.max(0, Math.min(this.stat.y, this.canvasHeight - this.stat.height));
-}
+		this.stat.x = Math.max(
+			0,
+			Math.min(this.stat.x, this.canvasWidth - this.stat.width)
+		);
+		this.stat.y = Math.max(
+			0,
+			Math.min(this.stat.y, this.canvasHeight - this.stat.height)
+		);
+	}
 
 	takeHit(): void {
 		this.stat.lives -= 1;
@@ -81,13 +83,12 @@ export class Player {
 		}
 	}
 
-	attack(key: string, width:number, height:number){
-		if(key===' '){
-			const proj = new Projectile(this.stat.x, this.stat.y,width,height);
+	attack(key: string, width: number, height: number) {
+		if (key === ' ') {
+			const proj = new Projectile(this.stat.x, this.stat.y, width, height);
 			return proj;
 		}
 		return null;
-		
 	}
 
 	get position(): PlayerStat {
@@ -97,14 +98,19 @@ export class Player {
 	setPositionCible(x: number, y: number): void {
 		this.ModeSouris = true;
 
-		this.stat.targetX = Math.max(0, Math.min(x, this.canvasWidth - this.stat.width));
-    	this.stat.targetY = Math.max(0, Math.min(y, this.canvasHeight - this.stat.height));
+		this.stat.targetX = Math.max(
+			0,
+			Math.min(x, this.canvasWidth - this.stat.width)
+		);
+		this.stat.targetY = Math.max(
+			0,
+			Math.min(y, this.canvasHeight - this.stat.height)
+		);
 	}
 
 	metModeSouris(): void {
 		this.ModeSouris = true;
 	}
-
 
 	get getIsMouseMode(): boolean {
 		return this.ModeSouris;

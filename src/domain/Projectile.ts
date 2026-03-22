@@ -35,11 +35,14 @@ export class Projectile {
 			vy: this.vy,
 			bounce: this.bounce,
 			homing: this.homing,
+			width: this.width,
+			height: this.height,
 		};
 	}
 
 	move() {
-		this.pos.x += this.speed;
+		this.pos.x += this.vx * this.speed;
+		this.pos.y += this.vy * this.speed;
 	}
 
 	//Fonction pour gérer le rebond sur les cotés
