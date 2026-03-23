@@ -29,6 +29,8 @@ export function startGame(canvas: HTMLCanvasElement): void {
 	socket.on('game:init', (data : { state: GameState, myId: string }) => {
 		serverState = data.state;
 		myId = data.myId;
+		console.log(myId);
+		console.log(Object.keys(data.state.players));
 		requestAnimationFrame(render);
 	});
 
@@ -49,13 +51,18 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		}
 
 		for (const [id, pos] of Object.entries(serverState.players)) {
-			if (id === myId) {
+			console.log('id:',id,' | myID:', myId, '| estMoi', id === myId);
+			if (pos.character === 'goku') {
 				context.drawImage(images.goku, pos.x, pos.y, pos.width, pos.height);
 				renderLives(pos.lives);
 				renderKi(pos.ki,pos.kiMax);
 				
 			} else {
 				context.drawImage(images.vegeta, pos.x, pos.y, pos.width, pos.height);
+			}
+			if (id === myId) {
+				renderLives(pos.lives);
+				renderKi(pos.ki,pos.kiMax);
 			}
 		}
 		// affiche le  score

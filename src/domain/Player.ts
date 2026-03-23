@@ -6,6 +6,7 @@ export class Player {
 	private canvasHeight: number;
 	private canvasWidth: number;
 	private ModeSouris: boolean = false;
+	public character: string = '';
 
 	public constructor(canvasHeight: number, canvasWidth: number) {
 		this.canvasHeight = canvasHeight;
@@ -22,7 +23,9 @@ export class Player {
 			targetX: 0,
 			targetY: canvasHeight / 2,
 			ki : 100,
-			kiMax : 100
+			kiMax : 100,
+			character: this.character
+
 		};
 	}
 
@@ -87,7 +90,7 @@ export class Player {
 
 	attack(key: string, width: number, height: number) {
 		if (key === ' ') {
-			const proj = new Projectile(this.stat.x, this.stat.y, width, height);
+			const proj = new Projectile(this.stat.x, this.stat.y, width, height,20);
 			return proj;
 		}
 		return null;
@@ -95,6 +98,14 @@ export class Player {
 
 	get position(): PlayerStat {
 		return this.stat;
+	}
+
+	setCharacter(name:string){
+		this.character = name;
+	}
+
+	get getCharacter(): string {
+		return this.character;
 	}
 
 	setPositionCible(x: number, y: number): void {
@@ -143,4 +154,6 @@ export class Player {
 			this.stat.ki += 0.5
 		}
 	}
+
+	
 }
