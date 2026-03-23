@@ -1,3 +1,5 @@
+import type { PlayerStat } from '../../common/PlayerStat';
+
 export const gokuSprites = {
 	mouvements: {
 		gauche: { sx: 68, sy: 204, width: 31, height: 51 },
@@ -31,3 +33,15 @@ export const gokuSprites = {
 		{ sx: 659, sy: 204, width: 27, height: 51 },
 	],
 };
+
+export function choisirSpriteGoku(pos: PlayerStat) {
+	if (pos.vy < 0) return gokuSprites.mouvements.haut;
+
+	if (pos.vy > 0) return gokuSprites.mouvements.bas;
+
+	if (pos.vx < 0) return gokuSprites.mouvements.gauche;
+
+	if (pos.vx > 0) return gokuSprites.mouvements.droite;
+
+	return gokuSprites.mouvements.droite; // par defaut on met l'image qu'on avait depuis le debut
+}

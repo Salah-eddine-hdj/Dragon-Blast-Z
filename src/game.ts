@@ -2,6 +2,7 @@ import { io } from 'socket.io-client';
 import type { GameState } from '../server/types';
 import { images } from './data/images';
 import { renderScore } from './data/RenderScore';
+import { gokuSprites, choisirSpriteGoku } from './data/gokuSprites';
 
 export function startGame(canvas: HTMLCanvasElement): void {
 	canvas.width = canvas.offsetWidth; //a voir par la suite pour le rendu in game(probleme au niveau) des hitbox css qui etire le canvas etc
@@ -20,13 +21,13 @@ export function startGame(canvas: HTMLCanvasElement): void {
 
 	socket.on('connect', () => {
 		console.log('Connecté au serveur !');
-	}); 
+	});
 
 	socket.on('game:state', (state: GameState) => {
 		serverState = state;
 	});
 
-	socket.on('game:init', (data : { state: GameState, myId: string }) => {
+	socket.on('game:init', (data: { state: GameState; myId: string }) => {
 		serverState = data.state;
 		myId = data.myId;
 		requestAnimationFrame(render);
@@ -50,12 +51,22 @@ export function startGame(canvas: HTMLCanvasElement): void {
 
 		for (const [id, pos] of Object.entries(serverState.players)) {
 			if (id === myId) {
-				context.drawImage(images.goku, pos.x, pos.y, pos.width, pos.height);
+				const sprite = choisirSpriteGoku(pos);
+				context.drawImage(
+					images.gokuSprites,
+					sprite.sx,
+					sprite.sy,
+					sprite.width,
+					sprite.height,
+					pos.x,
+					pos.y,
+					sprite.width + 50, // +50 px a voir si on cahnge mais pour que ce soit pareil que les saibaman a peu pres
+					sprite.height + 50
+				);
 				renderLives(pos.lives);
-				renderKi(pos.ki,pos.kiMax);
-				
+				renderKi(pos.ki, pos.kiMax);
 			} else {
-				context.drawImage(images.vegeta, pos.x, pos.y, pos.width, pos.height);
+				context.drawImage(images.vegeta, pos.x, pos.y, pos.width, pos.height); // on fera la meme avec vegeta que ce quon fait avec goku plus hauts
 			}
 		}
 		// affiche le  score
@@ -67,7 +78,6 @@ export function startGame(canvas: HTMLCanvasElement): void {
 	function renderLives(lives: number): void {
 		const heartSize = 40;
 		const margin = 10;
-		
 
 		for (let i = 0; i < 3; i++) {
 			if (i < lives && images.heart.complete) {
@@ -78,30 +88,21 @@ export function startGame(canvas: HTMLCanvasElement): void {
 					heartSize,
 					heartSize
 				);
-
-
 			}
 		}
 	}
 
-	function renderKi(ki:number,kiMax:number): void{
+	function renderKi(ki: number, kiMax: number): void {
 		const barWidth = 150;
 		const barHeight = 20;
 		const x = 112;
 		const y = 45;
 
 		context.fillStyle = '#333';
-		context.fillRect(x,y,barWidth,barHeight);
-
+		context.fillRect(x, y, barWidth, barHeight);
 
 		context.fillStyle = '#00BFFF';
-		context.fillRect(x,y, (ki/kiMax) * barWidth,barHeight);
-
-
-
-
-
-
+		context.fillRect(x, y, (ki / kiMax) * barWidth, barHeight);
 	}
 
 	//Fonctions EventsListeners
@@ -143,10 +144,7 @@ export function startGame(canvas: HTMLCanvasElement): void {
 	window.addEventListener('keypress', (e: KeyboardEvent) => {
 		if (e.key !== ' ') return;
 
-
 		const myPlayer = serverState.players[socket.id!];
-
-		
 
 		socket.emit('player:shoot', {
 			pos: {

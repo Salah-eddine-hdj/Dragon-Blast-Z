@@ -21,8 +21,8 @@ export class Player {
 			lives: 3,
 			targetX: 0,
 			targetY: canvasHeight / 2,
-			ki : 100,
-			kiMax : 100
+			ki: 100,
+			kiMax: 100,
 		};
 	}
 
@@ -87,7 +87,7 @@ export class Player {
 
 	attack(key: string, width: number, height: number) {
 		if (key === ' ') {
-			const proj = new Projectile(this.stat.x, this.stat.y, width, height);
+			const proj = new Projectile(this.stat.x, this.stat.y, width, height, 1); // jai mis a 1 juste pour enelver le probleme de compil
 			return proj;
 		}
 		return null;
@@ -127,20 +127,17 @@ export class Player {
 		this.stat.targetY = this.stat.y;
 	}
 
-
-
-	useKi(cout: number): boolean{
-		if(cout < this.stat.ki){
-			this.stat.ki -= cout
-			return true
+	useKi(cout: number): boolean {
+		if (cout < this.stat.ki) {
+			this.stat.ki -= cout;
+			return true;
 		}
 		return false;
 	}
 
-
-	regenKi(): void{
-		if(this.stat.ki +0.5 < this.stat.kiMax ){
-			this.stat.ki += 0.5
+	regenKi(): void {
+		if (this.stat.ki + 0.5 < this.stat.kiMax) {
+			this.stat.ki += 0.5;
 		}
 	}
 }
