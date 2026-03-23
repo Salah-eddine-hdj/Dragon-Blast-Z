@@ -6,6 +6,7 @@ export class Player {
 	private canvasHeight: number;
 	private canvasWidth: number;
 	private ModeSouris: boolean = false;
+	public character: string = '';
 
 	public constructor(canvasHeight: number, canvasWidth: number) {
 		this.canvasHeight = canvasHeight;
@@ -87,7 +88,7 @@ export class Player {
 
 	attack(key: string, width: number, height: number) {
 		if (key === ' ') {
-			const proj = new Projectile(this.stat.x, this.stat.y, width, height, 1); // jai mis a 1 juste pour enelver le probleme de compil
+			const proj = new Projectile(this.stat.x, this.stat.y, width, height);
 			return proj;
 		}
 		return null;
@@ -95,6 +96,14 @@ export class Player {
 
 	get position(): PlayerStat {
 		return this.stat;
+	}
+
+	setCharacter(name: string) {
+		this.character = name;
+	}
+
+	get getCharacter(): string {
+		return this.character;
 	}
 
 	setPositionCible(x: number, y: number): void {

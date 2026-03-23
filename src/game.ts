@@ -5,8 +5,8 @@ import { renderScore } from './data/RenderScore';
 import { gokuSprites, choisirSpriteGoku } from './data/gokuSprites';
 
 export function startGame(canvas: HTMLCanvasElement): void {
-	canvas.width = canvas.offsetWidth; //a voir par la suite pour le rendu in game(probleme au niveau) des hitbox css qui etire le canvas etc
-	canvas.height = canvas.offsetHeight;
+	canvas.width = 1920;
+	canvas.height = 914;
 	//Init
 	const socket = io('http://localhost:8080');
 	const context = canvas.getContext('2d')!;
@@ -30,6 +30,8 @@ export function startGame(canvas: HTMLCanvasElement): void {
 	socket.on('game:init', (data: { state: GameState; myId: string }) => {
 		serverState = data.state;
 		myId = data.myId;
+		console.log(myId);
+		console.log(Object.keys(data.state.players));
 		requestAnimationFrame(render);
 	});
 
@@ -51,22 +53,15 @@ export function startGame(canvas: HTMLCanvasElement): void {
 
 		for (const [id, pos] of Object.entries(serverState.players)) {
 			if (id === myId) {
-				const sprite = choisirSpriteGoku(pos);
-				context.drawImage(
-					images.gokuSprites,
-					sprite.sx,
-					sprite.sy,
-					sprite.width,
-					sprite.height,
-					pos.x,
-					pos.y,
-					sprite.width + 50, // +50 px a voir si on cahnge mais pour que ce soit pareil que les saibaman a peu pres
-					sprite.height + 50
-				);
+				context.drawImage(images.goku, pos.x, pos.y, pos.width, pos.height);
 				renderLives(pos.lives);
 				renderKi(pos.ki, pos.kiMax);
 			} else {
 				context.drawImage(images.vegeta, pos.x, pos.y, pos.width, pos.height); // on fera la meme avec vegeta que ce quon fait avec goku plus hauts
+			}
+			if (id === myId) {
+				renderLives(pos.lives);
+				renderKi(pos.ki, pos.kiMax);
 			}
 		}
 		// affiche le  score

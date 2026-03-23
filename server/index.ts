@@ -43,7 +43,7 @@ setInterval(() => {
 	players.forEach((player, id) => {
 		player.move();
 		player.regenKi();
-		gameState.players[id] = player.position;
+		gameState.players[id] = {...player.position,character: player.character};
 	});
 	for (const enemy of gameState.enemies) enemy.pos.x -= ENEMY_SPEED;
 
@@ -77,7 +77,27 @@ setInterval(() => {
 	}
 
 	// Nettoyage hors canvas
-	gameState.enemies = gameState.enemies.filter(e => e.pos.x + e.width > 0);
+
+	
+
+	gameState.enemies = gameState.enemies.filter(e => {
+		if (e.pos.x + e.width <= 0) {
+			
+			players.forEach(player => {
+				player.takeHit();
+			});
+			
+			console.log("Un ennemi est passé ! Vies restantes :", players.values().next().value?.position.lives);
+			
+			return false; 
+		}
+		
+		return true; 
+	});
+
+	
+
+
 	gameState.projectiles = gameState.projectiles.filter(
 		p => p.pos.x >= 0 && p.pos.x <= CANVAS_WIDTH
 	);
@@ -90,9 +110,11 @@ io.on('connection', socket => {
 	console.log(`Nouvelle connexion : ${socket.id}`);
 
 	const newPlayer = new Player(CANVAS_HEIGHT, CANVAS_WIDTH);
+	const name = players.size === 0 ? 'goku' : 'vegeta';
+	newPlayer.character = name;
 	players.set(socket.id, newPlayer);
 	gameState.scores[socket.id] = 0;
-	gameState.players[socket.id] = newPlayer.position;
+	gameState.players[socket.id] = {...newPlayer.position, character: newPlayer.character }
 
 	socket.emit('game:init', { 
         state: gameState, 

@@ -11,5 +11,6 @@ export interface PlayerStat {
 	targetY: number;
 	ki: number;
 	kiMax: number;
+	character: string;
 
 }
