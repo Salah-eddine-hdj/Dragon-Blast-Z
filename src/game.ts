@@ -19,7 +19,7 @@ export function startGame(canvas: HTMLCanvasElement): void {
 
 	socket.on('connect', () => {
 		console.log('Connecté au serveur !');
-	});
+	}); 
 
 	socket.on('game:state', (state: GameState) => {
 		serverState = state;
@@ -49,7 +49,11 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		for (const [id, pos] of Object.entries(serverState.players)) {
 			if (id === socket.id) {
 				context.drawImage(images.goku, pos.x, pos.y, pos.width, pos.height);
-				renderLives(pos.lives);
+				if(id === socket.id){
+					renderLives(pos.lives);
+					renderKi(pos.ki,pos.kiMax);
+				}
+				
 			} else {
 				context.drawImage(images.vegeta, pos.x, pos.y, pos.width, pos.height);
 			}
@@ -63,6 +67,7 @@ export function startGame(canvas: HTMLCanvasElement): void {
 	function renderLives(lives: number): void {
 		const heartSize = 40;
 		const margin = 10;
+		
 
 		for (let i = 0; i < 3; i++) {
 			if (i < lives && images.heart.complete) {
@@ -73,8 +78,30 @@ export function startGame(canvas: HTMLCanvasElement): void {
 					heartSize,
 					heartSize
 				);
+
+
 			}
 		}
+	}
+
+	function renderKi(ki:number,kiMax:number): void{
+		const barWidth = 150;
+		const barHeight = 20;
+		const x = 112;
+		const y = 45;
+
+		context.fillStyle = '#333';
+		context.fillRect(x,y,barWidth,barHeight);
+
+
+		context.fillStyle = '#00BFFF';
+		context.fillRect(x,y, (ki/kiMax) * barWidth,barHeight);
+
+
+
+
+
+
 	}
 
 	//Fonctions EventsListeners
@@ -115,7 +142,12 @@ export function startGame(canvas: HTMLCanvasElement): void {
 
 	window.addEventListener('keypress', (e: KeyboardEvent) => {
 		if (e.key !== ' ') return;
+
+
 		const myPlayer = serverState.players[socket.id!];
+
+		
+
 		socket.emit('player:shoot', {
 			pos: {
 				x: myPlayer.x + myPlayer.width,

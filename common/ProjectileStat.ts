@@ -9,4 +9,5 @@ export interface ProjectileStat {
 	homing: boolean; //En mode missile tête chercheuse vers le Joueur
 	width: number;
 	height: number;
+	cost: number;
 }

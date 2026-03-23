@@ -10,12 +10,14 @@ export class Projectile {
 	vy: number;
 	bounce: boolean;
 	homing: boolean;
+	cost: number;
 
 	constructor(
 		canvasWidth: number,
 		canvasHeight: number,
 		imageWidth: number,
-		imageHeight: number
+		imageHeight: number,
+		cost: number
 	) {
 		this.pos = { x: canvasWidth, y: canvasHeight };
 		this.speed = 8;
@@ -23,6 +25,7 @@ export class Projectile {
 		this.height = imageHeight;
 		this.vx = 1; // va a droite par défaut
 		this.vy = 0;
+		this.cost = cost;
 		this.bounce = false;
 		this.homing = false;
 	}
@@ -37,6 +40,8 @@ export class Projectile {
 			homing: this.homing,
 			width: this.width,
 			height: this.height,
+			cost: this.cost
+			
 		};
 	}
 

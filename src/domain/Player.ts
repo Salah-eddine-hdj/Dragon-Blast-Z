@@ -21,6 +21,8 @@ export class Player {
 			lives: 3,
 			targetX: 0,
 			targetY: canvasHeight / 2,
+			ki : 100,
+			kiMax : 100
 		};
 	}
 
@@ -123,5 +125,22 @@ export class Player {
 	resetTarget(): void {
 		this.stat.targetX = this.stat.x;
 		this.stat.targetY = this.stat.y;
+	}
+
+
+
+	useKi(cout: number): boolean{
+		if(cout < this.stat.ki){
+			this.stat.ki -= cout
+			return true
+		}
+		return false;
+	}
+
+
+	regenKi(): void{
+		if(this.stat.ki +0.5 < this.stat.kiMax ){
+			this.stat.ki += 0.5
+		}
 	}
 }

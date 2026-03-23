@@ -9,4 +9,7 @@ export interface PlayerStat {
 	lives: number;
 	targetX: number;
 	targetY: number;
+	ki: number;
+	kiMax: number;
+
 }

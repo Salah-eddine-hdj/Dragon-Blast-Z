@@ -42,6 +42,7 @@ setInterval(() => {
 setInterval(() => {
 	players.forEach((player, id) => {
 		player.move();
+		player.regenKi();
 		gameState.players[id] = player.position;
 	});
 	for (const enemy of gameState.enemies) enemy.pos.x -= ENEMY_SPEED;
@@ -54,12 +55,14 @@ setInterval(() => {
 	// Collisions projectile -> ennemi
 	for (const proj of gameState.projectiles) {
 		for (const enemy of gameState.enemies) {
-			const hb = getEnemyHitbox(enemy);
+			const hbEnnemy = getEnemyHitbox(enemy);
+			//const hbPlayer = getEnemyHitbox();
+
 			const hit =
-				proj.pos.x < hb.pos.x + hb.width &&
-				proj.pos.x + proj.width > hb.pos.x &&
-				proj.pos.y < hb.pos.y + hb.height &&
-				proj.pos.y + proj.height > hb.pos.y;
+				proj.pos.x < hbEnnemy.pos.x + hbEnnemy.width &&
+				proj.pos.x + proj.width > hbEnnemy.pos.x &&
+				proj.pos.y < hbEnnemy.pos.y + hbEnnemy.height &&
+				proj.pos.y + proj.height > hbEnnemy.pos.y;
 
 			if (hit) {
 				gameState.enemies = gameState.enemies.filter(e => e.id !== enemy.id);
@@ -101,6 +104,10 @@ io.on('connection', socket => {
 	});
 
 	socket.on('player:shoot', (proj: ProjectileStat) => {
+		const player = players.get(socket.id);
+
+		if(!player?.useKi(20)) return;
+
 		gameState.projectiles.push({
 			...proj,
 			id: `${projectileIdCounter++}`,
