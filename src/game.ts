@@ -52,8 +52,19 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		}
 
 		for (const [id, pos] of Object.entries(serverState.players)) {
+			const sprite = choisirSpriteGoku(pos);
 			if (id === myId) {
-				context.drawImage(images.goku, pos.x, pos.y, pos.width, pos.height);
+				context.drawImage(
+					images.gokuSprites,
+					sprite.sx,
+					sprite.sy,
+					sprite.width,
+					sprite.height,
+					pos.x,
+					pos.y,
+					sprite.width + 50,
+					sprite.height + 50
+				);
 				renderLives(pos.lives);
 				renderKi(pos.ki, pos.kiMax);
 			} else {
