@@ -92,8 +92,12 @@ io.on('connection', socket => {
 	const newPlayer = new Player(CANVAS_HEIGHT, CANVAS_WIDTH);
 	players.set(socket.id, newPlayer);
 	gameState.scores[socket.id] = 0;
+	gameState.players[socket.id] = newPlayer.position;
 
-	socket.emit('game:init', gameState);
+	socket.emit('game:init', { 
+        state: gameState, 
+        myId: socket.id  
+    });
 
 	socket.on('player:keydown', (key: string) => {
 		players.get(socket.id)?.setDirection(key, true);
