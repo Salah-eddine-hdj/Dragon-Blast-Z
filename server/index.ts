@@ -77,7 +77,27 @@ setInterval(() => {
 	}
 
 	// Nettoyage hors canvas
-	gameState.enemies = gameState.enemies.filter(e => e.pos.x + e.width > 0);
+
+	
+
+	gameState.enemies = gameState.enemies.filter(e => {
+		if (e.pos.x + e.width <= 0) {
+			
+			players.forEach(player => {
+				player.takeHit();
+			});
+			
+			console.log("Un ennemi est passé ! Vies restantes :", players.values().next().value?.position.lives);
+			
+			return false; 
+		}
+		
+		return true; 
+	});
+
+	
+
+
 	gameState.projectiles = gameState.projectiles.filter(
 		p => p.pos.x >= 0 && p.pos.x <= CANVAS_WIDTH
 	);
