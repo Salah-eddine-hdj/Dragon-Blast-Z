@@ -4,8 +4,8 @@ import { images } from './data/images';
 import { renderScore } from './data/RenderScore';
 
 export function startGame(canvas: HTMLCanvasElement): void {
-	canvas.width = canvas.offsetWidth; //a voir par la suite pour le rendu in game(probleme au niveau) des hitbox css qui etire le canvas etc
-	canvas.height = canvas.offsetHeight;
+	canvas.width = 1920; 
+	canvas.height = 914;
 	//Init
 	const socket = io('http://localhost:8080');
 	const context = canvas.getContext('2d')!;
