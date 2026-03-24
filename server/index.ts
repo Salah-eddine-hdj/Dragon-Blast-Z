@@ -78,6 +78,10 @@ setInterval(() => {
 
 	// Nettoyage hors canvas
 
+	function gameOver(player:Player){
+		console.log('Vous êtes mort');
+	}
+
 	
 
 	gameState.enemies = gameState.enemies.filter(e => {
@@ -85,10 +89,11 @@ setInterval(() => {
 			
 			players.forEach(player => {
 				player.takeHit();
+				if(player.isDead()) gameOver(player);
 			});
 			
 			console.log("Un ennemi est passé ! Vies restantes :", players.values().next().value?.position.lives);
-			
+
 			return false; 
 		}
 		
