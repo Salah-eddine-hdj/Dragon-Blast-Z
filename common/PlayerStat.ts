@@ -12,5 +12,6 @@ export interface PlayerStat {
 	ki: number;
 	kiMax: number;
 	character: string;
-
+	pseudo: string,
+	score:number
 }

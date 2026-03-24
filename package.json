@@ -12,9 +12,8 @@
     "client:start": "vite --port=8000",
     "client:build": "tsc && vite build",
     "client:preview": "vite preview",
-    "server": "node server/index.ts",    
-    "server:watch": "node --watch server/index.ts" 
-    
+    "server": "node server/index.ts",
+    "server:watch": "node --watch server/index.ts"
   },
   "devDependencies": {
     "@types/node": "^25.3.5",
@@ -24,8 +23,7 @@
   },
   "dependencies": {
     "socket.io": "^4.8.3",
-    "socket.io-client": "^4.8.3"
+    "socket.io-client": "^4.8.3",
+    "sqlite3": "^6.0.1"
   }
-
-  
 }
