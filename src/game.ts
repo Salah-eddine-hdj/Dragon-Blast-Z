@@ -133,27 +133,32 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		socket.emit('player:keyup', e.key);
 	});
 
-	/*
 
-	canvas.addEventListener('mousedown', (e: MouseEvent) => {
-		player.resetTarget();
-		player.metModeSouris();
-		player.setPositionCible(e.offsetX, e.offsetY);
-	});
+    function getMousePos(e: MouseEvent) {
+        // On calcule la différence entre la taille interne (1920) et la taille affichée (ex: 960)
+        const ratioX = canvas.width / canvas.offsetWidth;
+        const ratioY = canvas.height / canvas.offsetHeight;
 
-	canvas.addEventListener('mouseup', () => {
-		player.resetTarget();
-		player.enleveModeSouris();
-	});
+        return {
+            x: e.offsetX * ratioX,
+            y: e.offsetY * ratioY
+        };
+    }
 
-	
+    canvas.addEventListener('mousedown', (e: MouseEvent) => {
+        const pos = getMousePos(e);
+        socket.emit('player:mousedown', { x: pos.x, y: pos.y });
+    });
 
-	canvas.addEventListener('mousemove', (e: MouseEvent) => {
-		if (!player.getIsMouseMode) return;
-		player.setPositionCible(e.offsetX, e.offsetY);
-	});
+    canvas.addEventListener('mouseup', () => {
+        socket.emit('player:mouseup');
+    });
 
-	*/
+    canvas.addEventListener('mousemove', (e: MouseEvent) => {
+        const pos = getMousePos(e);
+        socket.emit('player:mousemove', { x: pos.x, y: pos.y });
+    });
+
 
 	//Event Attaque
 

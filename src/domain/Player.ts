@@ -28,7 +28,7 @@ export class Player {
 			targetX: 0,
 			targetY: canvasHeight / 2,
 			ki: 100,
-			kiMax: 100,
+			kiMax: 100
 		};
 	}
 

@@ -135,6 +135,33 @@ io.on('connection', socket => {
 		players.get(socket.id)?.setDirection(key, false);
 	});
 
+
+	// ... tes autres sockets (keydown, keyup) ...
+
+    socket.on('player:mousedown', (data: { x: number; y: number }) => {
+        const player = players.get(socket.id);
+        if (player) {
+            player.resetTarget();
+            player.metModeSouris();
+            player.setPositionCible(data.x, data.y);
+        }
+    });
+
+    socket.on('player:mouseup', () => {
+        const player = players.get(socket.id);
+        if (player) {
+            player.resetTarget();
+            player.enleveModeSouris();
+        }
+    });
+
+    socket.on('player:mousemove', (data: { x: number; y: number }) => {
+        const player = players.get(socket.id);
+        if (player && player.getIsMouseMode) {
+            player.setPositionCible(data.x, data.y);
+        }
+    });
+
 	socket.on('player:shoot', (proj: ProjectileStat) => {
 		const player = players.get(socket.id);
 
