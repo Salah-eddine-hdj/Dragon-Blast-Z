@@ -52,7 +52,7 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		}
 
 		for (const [id, pos] of Object.entries(serverState.players)) {
-			const sprite = choisirSpriteGoku(pos);
+			const sprite = choisirSpriteGoku(pos); // en fonction de la pos on choisit limage quon dessine
 			if (id === myId) {
 				context.drawImage(
 					images.gokuSprites,

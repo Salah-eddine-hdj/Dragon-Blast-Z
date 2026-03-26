@@ -41,7 +41,5 @@ export function choisirSpriteGoku(pos: PlayerStat) {
 
 	if (pos.vx < 0) return gokuSprites.mouvements.gauche;
 
-	if (pos.vx > 0) return gokuSprites.mouvements.droite;
-
 	return gokuSprites.mouvements.droite; // par defaut on met l'image qu'on avait depuis le debut
 }

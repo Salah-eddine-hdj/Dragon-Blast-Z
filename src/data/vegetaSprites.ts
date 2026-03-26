@@ -1,0 +1,34 @@
+export const vegetaSprites = {
+	mouvements: {
+		gauche: { sx: 408, sy: 203, width: 29, height: 48 },
+		droite: { sx: 193, sy: 218, width: 54, height: 33 },
+		bas: { sx: 247, sy: 270, width: 26, height: 56 },
+		haut: { sx: 111, sy: 274, width: 30, height: 52 },
+		attaque: { sx: 175, sy: 611, width: 34, height: 47 },
+	},
+
+	superSaiyan: [
+		{ sx: 397, sy: 1065, width: 53, height: 48 },
+		{ sx: 468, sy: 1060, width: 49, height: 53 },
+		{ sx: 532, sy: 1057, width: 44, height: 56 },
+		{ sx: 600, sy: 1036, width: 63, height: 77 },
+		{ sx: 677, sy: 1062, width: 33, height: 51 },
+	],
+
+	finalFlash: [
+		{ sx: 111, sy: 1495, width: 65, height: 86 },
+		{ sx: 187, sy: 1497, width: 69, height: 83 },
+		{ sx: 264, sy: 1522, width: 42, height: 50 },
+		{ sx: 320, sy: 1523, width: 33, height: 49 },
+		{ sx: 362, sy: 1514, width: 70, height: 68 },
+		{ sx: 448, sy: 1457, width: 503, height: 181 },
+	],
+};
+
+export function choisirSpriteVegeta(vx: number, vy: number) {
+	if (vy < 0) return vegetaSprites.mouvements.haut;
+	if (vy > 0) return vegetaSprites.mouvements.bas;
+	if (vx < 0) return vegetaSprites.mouvements.gauche;
+	if (vx > 0) return vegetaSprites.mouvements.droite;
+	return vegetaSprites.mouvements.droite;
+}
