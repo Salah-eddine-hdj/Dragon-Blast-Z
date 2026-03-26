@@ -6,9 +6,14 @@ export class Player {
 	private canvasHeight: number;
 	private canvasWidth: number;
 	private ModeSouris: boolean = false;
-	public character: string = '';
+	public character: string;
 
-	public constructor(canvasHeight: number, canvasWidth: number) {
+	public constructor(
+		canvasHeight: number,
+		canvasWidth: number,
+		character: 'goku' | 'vegeta'
+	) {
+		this.character = character;
 		this.canvasHeight = canvasHeight;
 		this.canvasWidth = canvasWidth;
 		this.stat = {
@@ -88,7 +93,7 @@ export class Player {
 
 	attack(key: string, width: number, height: number) {
 		if (key === ' ') {
-			const proj = new Projectile(this.stat.x, this.stat.y, width, height);
+			const proj = new Projectile(this.stat.x, this.stat.y, width, height, 1);
 			return proj;
 		}
 		return null;

@@ -43,7 +43,7 @@ setInterval(() => {
 	players.forEach((player, id) => {
 		player.move();
 		player.regenKi();
-		gameState.players[id] = {...player.position,character: player.character};
+		gameState.players[id] = { ...player.position, character: player.character };
 	});
 	for (const enemy of gameState.enemies) enemy.pos.x -= ENEMY_SPEED;
 
@@ -78,30 +78,27 @@ setInterval(() => {
 
 	// Nettoyage hors canvas
 
-	function gameOver(player:Player){
+	function gameOver(player: Player) {
 		console.log('Vous êtes mort');
 	}
 
-	
-
 	gameState.enemies = gameState.enemies.filter(e => {
 		if (e.pos.x + e.width <= 0) {
-			
 			players.forEach(player => {
 				player.takeHit();
-				if(player.isDead()) gameOver(player);
+				if (player.isDead()) gameOver(player);
 			});
-			
-			console.log("Un ennemi est passé ! Vies restantes :", players.values().next().value?.position.lives);
 
-			return false; 
+			console.log(
+				'Un ennemi est passé ! Vies restantes :',
+				players.values().next().value?.position.lives
+			);
+
+			return false;
 		}
-		
-		return true; 
+
+		return true;
 	});
-
-	
-
 
 	gameState.projectiles = gameState.projectiles.filter(
 		p => p.pos.x >= 0 && p.pos.x <= CANVAS_WIDTH
@@ -113,18 +110,22 @@ setInterval(() => {
 // --- Connexions ---
 io.on('connection', socket => {
 	console.log(`Nouvelle connexion : ${socket.id}`);
+	const estPremierJoueur = players.size === 0;
+	const character = estPremierJoueur ? 'goku' : 'vegeta';
 
-	const newPlayer = new Player(CANVAS_HEIGHT, CANVAS_WIDTH);
-	const name = players.size === 0 ? 'goku' : 'vegeta';
-	newPlayer.character = name;
+	const newPlayer = new Player(CANVAS_HEIGHT, CANVAS_WIDTH, character);
+	newPlayer.character = character;
 	players.set(socket.id, newPlayer);
 	gameState.scores[socket.id] = 0;
-	gameState.players[socket.id] = {...newPlayer.position, character: newPlayer.character }
+	gameState.players[socket.id] = {
+		...newPlayer.position,
+		character: newPlayer.character,
+	};
 
-	socket.emit('game:init', { 
-        state: gameState, 
-        myId: socket.id  
-    });
+	socket.emit('game:init', {
+		state: gameState,
+		myId: socket.id,
+	});
 
 	socket.on('player:keydown', (key: string) => {
 		players.get(socket.id)?.setDirection(key, true);
@@ -137,7 +138,7 @@ io.on('connection', socket => {
 	socket.on('player:shoot', (proj: ProjectileStat) => {
 		const player = players.get(socket.id);
 
-		if(!player?.useKi(20)) return;
+		if (!player?.useKi(20)) return;
 
 		gameState.projectiles.push({
 			...proj,

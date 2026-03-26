@@ -3,6 +3,7 @@ import type { GameState } from '../server/types';
 import { images } from './data/images';
 import { renderScore } from './data/RenderScore';
 import { gokuSprites, choisirSpriteGoku } from './data/gokuSprites';
+import { choisirSpriteVegeta } from './data/vegetaSprites';
 
 export function startGame(canvas: HTMLCanvasElement): void {
 	canvas.width = 1920;
@@ -52,8 +53,8 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		}
 
 		for (const [id, pos] of Object.entries(serverState.players)) {
-			const sprite = choisirSpriteGoku(pos); // en fonction de la pos on choisit limage quon dessine
-			if (id === myId) {
+			if (pos.character === 'goku') {
+				const sprite = choisirSpriteGoku(pos); // en fonction de la pos on choisit limage quon dessine
 				context.drawImage(
 					images.gokuSprites,
 					sprite.sx,
@@ -65,10 +66,19 @@ export function startGame(canvas: HTMLCanvasElement): void {
 					sprite.width + 50,
 					sprite.height + 50
 				);
-				renderLives(pos.lives);
-				renderKi(pos.ki, pos.kiMax);
 			} else {
-				context.drawImage(images.vegeta, pos.x, pos.y, pos.width, pos.height); // on fera la meme avec vegeta que ce quon fait avec goku plus hauts
+				const sprite = choisirSpriteVegeta(pos);
+				context.drawImage(
+					images.vegetaSprites,
+					sprite.sx,
+					sprite.sy,
+					sprite.width,
+					sprite.height,
+					pos.x,
+					pos.y,
+					sprite.width + 50,
+					sprite.height + 50
+				);
 			}
 			if (id === myId) {
 				renderLives(pos.lives);

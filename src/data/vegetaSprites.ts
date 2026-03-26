@@ -1,3 +1,5 @@
+import type { PlayerStat } from '../../common/PlayerStat';
+
 export const vegetaSprites = {
 	mouvements: {
 		gauche: { sx: 408, sy: 203, width: 29, height: 48 },
@@ -25,10 +27,10 @@ export const vegetaSprites = {
 	],
 };
 
-export function choisirSpriteVegeta(vx: number, vy: number) {
-	if (vy < 0) return vegetaSprites.mouvements.haut;
-	if (vy > 0) return vegetaSprites.mouvements.bas;
-	if (vx < 0) return vegetaSprites.mouvements.gauche;
-	if (vx > 0) return vegetaSprites.mouvements.droite;
-	return vegetaSprites.mouvements.droite;
+export function choisirSpriteVegeta(pos: PlayerStat) {
+	if (pos.vy < 0) return vegetaSprites.mouvements.haut;
+	if (pos.vy > 0) return vegetaSprites.mouvements.bas;
+	if (pos.vx < 0) return vegetaSprites.mouvements.gauche;
+	if (pos.vx > 0) return vegetaSprites.mouvements.droite;
+	return vegetaSprites.mouvements.gauche;
 }
