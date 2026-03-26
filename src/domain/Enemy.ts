@@ -1,21 +1,25 @@
+import type { EnemyStat } from '../../common/EnemyStat';
 import type { Hitbox, Colision } from '../../common/Hitbox';
 import type { Position } from '../../common/Position';
 
-export class Enemy implements Colision {
+export class Enemy implements Colision, EnemyStat {
 	pos: Position;
 	speed: number;
 	width: number;
 	height: number;
+	shoots: boolean;
 	constructor(
 		canvasWidth: number,
 		randomY: number,
 		imageWidth: number,
-		imageHeight: number
+		imageHeight: number,
+		shoots: boolean
 	) {
 		this.pos = { x: canvasWidth, y: randomY };
 		this.speed = 2;
 		this.width = imageWidth;
 		this.height = imageHeight;
+		this.shoots = false;
 	}
 
 	move(): void {
