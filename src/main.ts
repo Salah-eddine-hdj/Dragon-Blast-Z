@@ -60,6 +60,9 @@ buttons.forEach(button => {
 			case 'scoreboard':
 				showScreen('scoreboardEcran');
 				break;
+			case 'retour':
+    			showScreen('mainEcran');
+   	 			break;
 		}
 	});
 });

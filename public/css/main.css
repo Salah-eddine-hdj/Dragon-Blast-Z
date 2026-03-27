@@ -141,6 +141,12 @@ h1 em {
     line-height: 2;
 }
 
+#menu-credit .retour {
+    position: absolute;
+    left: 70%;
+    bottom: -20%;
+    transform: translate(-40%, -50%);
+}
 
 /*Affichage des pages*/
 
