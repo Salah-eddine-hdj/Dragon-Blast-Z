@@ -50,8 +50,8 @@ export class Boss implements EnemyStat {
 				x: this.pos.x + padding, // on ajoute le padding pour faire en sorte de pas toucher en tappant lextremite de limage mais le centre
 				y: this.pos.y + padding,
 			},
-			width: 75 - padding * 2,
-			height: 75 - padding * 2,
+			width: 300 - padding * 2,
+			height: 300 - padding * 2,
 		};
 	}
 }

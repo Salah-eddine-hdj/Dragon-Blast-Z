@@ -3,7 +3,7 @@ import type { PlayerStat } from '../../common/PlayerStat';
 export const gokuSprites = {
 	mouvements: {
 		gauche: { sx: 68, sy: 204, width: 31, height: 51 },
-		droite: { sx: 68, sy: 204, width: 31, height: 51 },
+		droite: { sx: 185, sy: 212, width: 38, height: 43 },
 		bas: { sx: 245, sy: 276, width: 28, height: 57 },
 		haut: { sx: 160, sy: 278, width: 32, height: 45 },
 		attaque: { sx: 333, sy: 805, width: 40, height: 49 },
@@ -40,6 +40,7 @@ export function choisirSpriteGoku(pos: PlayerStat) {
 	if (pos.vy > 0) return gokuSprites.mouvements.bas;
 
 	if (pos.vx < 0) return gokuSprites.mouvements.gauche;
+	if (pos.vx > 0) return gokuSprites.mouvements.droite;
 
-	return gokuSprites.mouvements.droite; // par defaut on met l'image qu'on avait depuis le debut
+	return gokuSprites.mouvements.gauche; // par defaut on met l'image qu'on avait depuis le debut
 }

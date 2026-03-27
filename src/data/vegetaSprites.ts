@@ -2,6 +2,7 @@ import type { PlayerStat } from '../../common/PlayerStat';
 
 export const vegetaSprites = {
 	mouvements: {
+		base:{sx:292, sy:280, width:28, height:46},
 		gauche: { sx: 408, sy: 203, width: 29, height: 48 },
 		droite: { sx: 193, sy: 218, width: 54, height: 33 },
 		bas: { sx: 247, sy: 270, width: 26, height: 56 },
@@ -32,5 +33,5 @@ export function choisirSpriteVegeta(pos: PlayerStat) {
 	if (pos.vy > 0) return vegetaSprites.mouvements.bas;
 	if (pos.vx < 0) return vegetaSprites.mouvements.gauche;
 	if (pos.vx > 0) return vegetaSprites.mouvements.droite;
-	return vegetaSprites.mouvements.gauche;
+	return vegetaSprites.mouvements.base;
 }

@@ -4,6 +4,8 @@ import { images } from './data/images';
 import { renderScore } from './data/RenderScore';
 import { gokuSprites, choisirSpriteGoku } from './data/gokuSprites';
 import { choisirSpriteVegeta } from './data/vegetaSprites';
+import type { PlayerStat } from '../common/PlayerStat';
+import { Player } from './domain/Player';
 
 export function startGame(canvas: HTMLCanvasElement): void {
 	canvas.width = 1920;
@@ -42,10 +44,13 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		context.clearRect(0, 0, canvas.width, canvas.height);
 		context.fillRect(0, 0, canvas.width, canvas.height);
 		context.drawImage(images.background, 0, 0, canvas.width, canvas.height);
-		context.drawImage(images.gokuIcon, 5, 5, 100, 100);
 		for (const ennemy of serverState.enemies) {
 			//au lieu de dessiner les ennemis depuis une variable local le tab avant on le fait depuis le server
 			context.drawImage(images.saibaman, ennemy.pos.x, ennemy.pos.y, 60, 60);
+			if(serverState.scores[myId] >5){
+				context.drawImage(images.friezer,ennemy.pos.x,canvas.height /2, 300,300)
+
+			}
 		}
 		for (const proj of serverState.projectiles) {
 			// pareil qu avec les ennemis
@@ -66,6 +71,8 @@ export function startGame(canvas: HTMLCanvasElement): void {
 					sprite.width + 50,
 					sprite.height + 50
 				);
+				context.drawImage(images.gokuIcon, 5, 5, 100, 100);
+
 			} else {
 				const sprite = choisirSpriteVegeta(pos);
 				context.drawImage(
@@ -79,10 +86,12 @@ export function startGame(canvas: HTMLCanvasElement): void {
 					sprite.width + 50,
 					sprite.height + 50
 				);
+				context.drawImage(images.vegetaIcon, 105, 5, 100, 100);
+
 			}
 			if (id === myId) {
-				renderLives(pos.lives);
-				renderKi(pos.ki, pos.kiMax);
+				renderLives(pos);
+				renderKi(pos);
 			}
 		}
 		// affiche le  score
@@ -91,12 +100,12 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		requestAnimationFrame(render);
 	}
 
-	function renderLives(lives: number): void {
+	function renderLives(player:PlayerStat): void {
 		const heartSize = 40;
 		const margin = 10;
 
 		for (let i = 0; i < 3; i++) {
-			if (i < lives && images.heart.complete) {
+			if (i < player.lives && images.heart.complete) {
 				context.drawImage(
 					images.heart,
 					margin + 93 + i * (heartSize + margin),
@@ -108,7 +117,7 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		}
 	}
 
-	function renderKi(ki: number, kiMax: number): void {
+	function renderKi(player:PlayerStat): void {
 		const barWidth = 150;
 		const barHeight = 20;
 		const x = 112;
@@ -116,9 +125,8 @@ export function startGame(canvas: HTMLCanvasElement): void {
 
 		context.fillStyle = '#333';
 		context.fillRect(x, y, barWidth, barHeight);
-
 		context.fillStyle = '#00BFFF';
-		context.fillRect(x, y, (ki / kiMax) * barWidth, barHeight);
+		context.fillRect(x, y, (player.ki / player.kiMax) * barWidth, barHeight);
 	}
 
 	//Fonctions EventsListeners

@@ -42,6 +42,7 @@ setInterval(() => {
 setInterval(() => {
 	players.forEach((player, id) => {
 		player.move();
+		//boss.move();
 		player.regenKi();
 		gameState.players[id] = { ...player.position, character: player.character };
 	});
