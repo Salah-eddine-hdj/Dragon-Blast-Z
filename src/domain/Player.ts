@@ -158,4 +158,16 @@ export class Player {
 			this.stat.ki += 0.5;
 		}
 	}
+
+
+    public reset(): void {
+        this.stat.lives = 3; 
+        this.stat.ki = this.stat.kiMax; 
+        
+        this.stat.x = 0;
+        this.stat.y = this.canvasHeight / 2;
+        
+        this.startTime = Date.now();
+        this.ennemieKilled = 0;
+    }
 }

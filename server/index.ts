@@ -9,12 +9,13 @@ const ENEMY_SPEED = 2;
 const PORT = process.env.PORT || '8080';
 const CANVAS_WIDTH = 1920; //pour gerer le probleme des hitbox mieux que davoir les valeurs en durs
 const CANVAS_HEIGHT = 914;
-const startTime = Date.now();
 
 
 
 const httpServer = http.createServer();
 const io = new Server(httpServer, { cors: { origin: '*' } });
+
+let startTime = Date.now();
 
 
 const gameState: GameState = {
@@ -30,6 +31,18 @@ const players = new Map<string, Player>();
 
 //fonction de spawn de game .ts
 setInterval(() => {
+
+	if( players.size === 0){
+		gameState.enemies = [];
+		return;
+
+	}
+
+	if(Date.now() - startTime < 3000){
+		return;
+	}
+
+
 	if (gameState.enemies.length >= 20) return;
 	gameState.enemies.push({
 		id: `${enemyIdCounter++}`,
@@ -46,15 +59,7 @@ setInterval(() => {
 setInterval(() => {
 	
 
-	if( players.size === 0){
-		gameState.enemies = [];
-		return;
-
-	}
-
-	if(Date.now() - startTime < 3000){
-		return;
-	}
+	
 
 
 	
@@ -269,6 +274,23 @@ io.on('connection', socket => {
 		}	
 		
 	});
+
+
+
+	socket.on('game:restart', () => {
+        // 1. On réinitialise TOUS les joueurs connectés
+        players.forEach(player => {
+            player.reset();
+        });
+
+        // 2. On nettoie la carte
+        gameState.enemies = [];
+        gameState.projectiles = [];
+        
+        startTime = Date.now();
+
+        io.emit('game:restarted'); 
+    });
 });
 
 httpServer.listen(PORT, () => {

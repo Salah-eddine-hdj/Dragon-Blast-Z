@@ -44,10 +44,14 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		isGameOver = true;
 		finalStats = stats;
 
-	}
-					
+	});
 
-)
+
+	socket.on('game:restarted', () => {
+        isGameOver = false;
+        finalStats = null;
+        requestAnimationFrame(render); 
+    });
 
 	//Fonctions affichages
 
@@ -81,23 +85,44 @@ export function startGame(canvas: HTMLCanvasElement): void {
             context.font = 'bold 50px "Arial Black", sans-serif';
             context.fillText(`SCORE FINAL : ${finalStats.score}`, canvas.width / 2, canvas.height / 2 + 100);
 
-            const btnWidth = 280;
-            const btnHeight = 70;
+           // --- BOUTON STYLE CSS ---
+            const btnWidth = 250;
+            const btnHeight = 60;
             const btnX = canvas.width / 2 - btnWidth / 2;
             const btnY = canvas.height / 2 + 180;
             
-            context.fillStyle = '#ff8c00';
+            // 1. Fond du bouton (background-color: orange)
+            context.fillStyle = 'orange';
             context.fillRect(btnX, btnY, btnWidth, btnHeight);
             
-            context.lineWidth = 5;
-            context.strokeStyle = '#8b0000';
+            // 2. Bordure du bouton (border: black solid 4px)
+            context.lineWidth = 4;
+            context.strokeStyle = 'black';
             context.strokeRect(btnX, btnY, btnWidth, btnHeight);
             
-            context.fillStyle = 'white';
-            context.font = 'bold 30px "Arial Black", sans-serif';
-            context.fillText('REJOUER', canvas.width / 2, btnY + 45);
+            // Configuration de base du texte
+            context.font = 'bold 28px Arial, sans-serif';
+            context.textAlign = 'center';
+            context.textBaseline = 'middle'; // Permet de centrer parfaitement en hauteur
+            
+            // 3. Ombre du texte (text-shadow: 2px 2px 0 black)
+            context.shadowColor = 'black';
+            context.shadowOffsetX = 2;
+            context.shadowOffsetY = 2;
+            context.shadowBlur = 0;
+            
+            // 4. Couleur du texte (color: red)
+            context.fillStyle = 'red';
+            context.fillText('REJOUER', canvas.width / 2, btnY + (btnHeight / 2));
+            
+            // 5. Contour du texte (-webkit-text-stroke: 1.5px black)
+            // Attention : il faut désactiver l'ombre avant de faire le contour !
+            context.shadowColor = 'transparent'; 
+            context.lineWidth = 1.5;
+            context.strokeStyle = 'black';
+            context.strokeText('REJOUER', canvas.width / 2, btnY + (btnHeight / 2));
 
-            return; 
+            return; // On arrête la boucle d'animation ici
         }
 		context.drawImage(images.background, 0, 0, canvas.width, canvas.height);
 		for (const ennemy of serverState.enemies) {
@@ -218,14 +243,16 @@ export function startGame(canvas: HTMLCanvasElement): void {
             const clickX = (e.clientX - rect.left) * scaleX;
             const clickY = (e.clientY - rect.top) * scaleY;
 
-            const btnWidth = 200;
+          	const btnWidth = 250;
             const btnHeight = 60;
             const btnX = canvas.width / 2 - btnWidth / 2;
-            const btnY = canvas.height / 2 + 150;
+            const btnY = canvas.height / 2 + 180;
 
             if (clickX >= btnX && clickX <= btnX + btnWidth && clickY >= btnY && clickY <= btnY + btnHeight) {
-                location.reload(); // Relance la partie
+                // On dit juste au serveur qu'on veut rejouer. Le serveur s'occupera du reste !
+                socket.emit('game:restart');
             }
+        
         } else {
 			const pos = getMousePos(e);
 			socket.emit('player:mousedown', { x: pos.x, y: pos.y });
