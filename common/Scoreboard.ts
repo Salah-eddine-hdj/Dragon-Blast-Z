@@ -9,7 +9,6 @@ export default class Scoreboard{
 
     constructor(){
         this.data = new Database("db.sqlite");
-
     }
 
     async saveScore(){
