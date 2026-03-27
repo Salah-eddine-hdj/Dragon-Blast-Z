@@ -23,6 +23,7 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		projectiles: [],
 	};
 	let myId: string;
+	
 
 	socket.on('connect', () => {
 		console.log('Connecté au serveur !');
@@ -85,38 +86,30 @@ export function startGame(canvas: HTMLCanvasElement): void {
             context.font = 'bold 50px "Arial Black", sans-serif';
             context.fillText(`SCORE FINAL : ${finalStats.score}`, canvas.width / 2, canvas.height / 2 + 100);
 
-           // --- BOUTON STYLE CSS ---
             const btnWidth = 250;
             const btnHeight = 60;
             const btnX = canvas.width / 2 - btnWidth / 2;
             const btnY = canvas.height / 2 + 180;
             
-            // 1. Fond du bouton (background-color: orange)
             context.fillStyle = 'orange';
             context.fillRect(btnX, btnY, btnWidth, btnHeight);
             
-            // 2. Bordure du bouton (border: black solid 4px)
             context.lineWidth = 4;
             context.strokeStyle = 'black';
             context.strokeRect(btnX, btnY, btnWidth, btnHeight);
             
-            // Configuration de base du texte
             context.font = 'bold 28px Arial, sans-serif';
             context.textAlign = 'center';
-            context.textBaseline = 'middle'; // Permet de centrer parfaitement en hauteur
+            context.textBaseline = 'middle'; 
             
-            // 3. Ombre du texte (text-shadow: 2px 2px 0 black)
             context.shadowColor = 'black';
             context.shadowOffsetX = 2;
             context.shadowOffsetY = 2;
             context.shadowBlur = 0;
             
-            // 4. Couleur du texte (color: red)
             context.fillStyle = 'red';
             context.fillText('REJOUER', canvas.width / 2, btnY + (btnHeight / 2));
             
-            // 5. Contour du texte (-webkit-text-stroke: 1.5px black)
-            // Attention : il faut désactiver l'ombre avant de faire le contour !
             context.shadowColor = 'transparent'; 
             context.lineWidth = 1.5;
             context.strokeStyle = 'black';
@@ -126,7 +119,6 @@ export function startGame(canvas: HTMLCanvasElement): void {
         }
 		context.drawImage(images.background, 0, 0, canvas.width, canvas.height);
 		for (const ennemy of serverState.enemies) {
-			//au lieu de dessiner les ennemis depuis une variable local le tab avant on le fait depuis le server
 			context.drawImage(images.saibaman, ennemy.pos.x, ennemy.pos.y, 60, 60);
 			if(serverState.scores[myId] >5){
 				context.drawImage(images.friezer,ennemy.pos.x,canvas.height /2, 300,300)
@@ -139,7 +131,19 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		}
 
 		for (const [id, pos] of Object.entries(serverState.players)) {
-			if (pos.character === 'goku') {
+
+
+			if(pos.lives === 0){
+				if (id === myId) {
+                    context.fillStyle = 'red';
+                    context.font = 'bold 30px Arial';
+                    context.textAlign = 'center';
+					
+                }
+			}
+
+			if (pos.character === 'goku' && pos.lives != 0) {
+				
 				const sprite = choisirSpriteGoku(pos); // en fonction de la pos on choisit limage quon dessine
 				context.drawImage(
 					images.gokuSprites,
@@ -154,8 +158,9 @@ export function startGame(canvas: HTMLCanvasElement): void {
 				);
 				context.drawImage(images.gokuIcon, 5, 5, 100, 100);
 
-			} else {
+			} else if(pos.lives != 0) {
 				const sprite = choisirSpriteVegeta(pos);
+				
 				context.drawImage(
 					images.vegetaSprites,
 					sprite.sx,

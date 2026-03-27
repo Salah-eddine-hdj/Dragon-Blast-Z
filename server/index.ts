@@ -16,6 +16,7 @@ const httpServer = http.createServer();
 const io = new Server(httpServer, { cors: { origin: '*' } });
 
 let startTime = Date.now();
+let isGameOver = false;
 
 
 const gameState: GameState = {
@@ -64,9 +65,13 @@ setInterval(() => {
 
 	
 	players.forEach((player, id) => {
-		player.move();
-		//boss.move();
-		player.regenKi();
+
+
+		if(!player.isDead()){
+			player.move();
+			//boss.move();
+			player.regenKi();
+		}
 		gameState.players[id] = { ...player.position, character: player.character };
 	});
 	for (const enemy of gameState.enemies) enemy.pos.x -= ENEMY_SPEED;
@@ -75,6 +80,8 @@ setInterval(() => {
 		proj.pos.x += proj.vx * proj.speed;
 		proj.pos.y += proj.vy * proj.speed;
 	}
+
+	
 
 	// Collisions projectile -> ennemi
 	for (const proj of gameState.projectiles) {
@@ -109,17 +116,22 @@ setInterval(() => {
 	}
 
 
-	// Collisions projectile -> ennemi
 	  gameState.enemies = gameState.enemies.filter(enemy => {
         const hbEnnemy = getEnemyHitbox(enemy);
         let isEnemyAlive = true;
 
-        if (enemy.pos.x + enemy.width <= 0) {
-			
+
+		if (enemy.pos.x + enemy.width <= 0) {
+            // L'ennemi sort de l'écran : on tape tous les joueurs VIVANTS
+            players.forEach(player => {
+                if (!player.isDead()) {
+                    player.takeHit();
+                }
+            });
             return false; 
         }
-
-        // 2. Collision avec les joueurs
+       
+        //  Collision avec les joueurs
         players.forEach((player, socketId) => {
             // Si le joueur est déjà mort ou que l'ennemi vient d'exploser, on passe au suivant
             if (player.isDead() || !isEnemyAlive) return;
@@ -136,14 +148,9 @@ setInterval(() => {
             if (hitPlayer) {
                 // Le joueur perd une vie
                 player.takeHit();
+				isEnemyAlive = false;
+            
                 
-                // On vérifie si ce coup a été fatal
-                if (player.isDead()) {
-                    gameOver(player, socketId);
-                }
-                
-                // L'ennemi est détruit par la collision
-                isEnemyAlive = false; 
             }
         });
 
@@ -189,6 +196,31 @@ setInterval(() => {
 		p => p.pos.x >= 0 && p.pos.x <= CANVAS_WIDTH
 	);
 
+
+	let allDead = true;
+    let totalTeamKills = 0;
+
+    players.forEach(player => {
+        if (!player.isDead()) {
+            allDead = false; // Au moins un joueur est encore en vie !
+        }
+        totalTeamKills += player.ennemieKilled; // On additionne les kills 
+    });
+
+    // Si tt le monde est mort et qu'on n'a pas encore envoyé l'écran de fin
+    if (allDead && players.size > 0 && !isGameOver) {
+        isGameOver = true; 
+
+        const survivalTimeSeconds = Math.floor((Date.now() - startTime) / 1000);
+        const finalTeamScore = (totalTeamKills * 100) + (survivalTimeSeconds * 10);
+
+        io.emit('game:over', {
+            survivalTime: survivalTimeSeconds,
+            enemiesDefeated: totalTeamKills,
+            score: finalTeamScore
+        });
+    }
+
 	io.emit('game:state', gameState);
 }, 1000 / 60);
 
@@ -197,7 +229,6 @@ io.on('connection', socket => {
 	console.log(`Nouvelle connexion : ${socket.id}`);
 	const estPremierJoueur = players.size === 0;
 	const character = estPremierJoueur ? 'goku' : 'vegeta';
-	let ennemieKilledByMe = 0;
 	const newPlayer = new Player(CANVAS_HEIGHT, CANVAS_WIDTH, character);
 	newPlayer.character = character;
 	players.set(socket.id, newPlayer);
@@ -216,7 +247,10 @@ io.on('connection', socket => {
 	});
 
 	socket.on('player:keydown', (key: string) => {
-		players.get(socket.id)?.setDirection(key, true);
+		const player = players.get(socket.id);
+        if (player && !player.isDead()){
+			player.setDirection(key, true);
+		} 
 	});
 
 	socket.on('player:keyup', (key: string) => {
@@ -288,6 +322,7 @@ io.on('connection', socket => {
         gameState.projectiles = [];
         
         startTime = Date.now();
+		isGameOver = false;
 
         io.emit('game:restarted'); 
     });
