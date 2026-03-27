@@ -103,6 +103,49 @@ setInterval(() => {
 		}
 	}
 
+
+	// Collisions projectile -> ennemi
+	  gameState.enemies = gameState.enemies.filter(enemy => {
+        const hbEnnemy = getEnemyHitbox(enemy);
+        let isEnemyAlive = true;
+
+        if (enemy.pos.x + enemy.width <= 0) {
+			
+            return false; 
+        }
+
+        // 2. Collision avec les joueurs
+        players.forEach((player, socketId) => {
+            // Si le joueur est déjà mort ou que l'ennemi vient d'exploser, on passe au suivant
+            if (player.isDead() || !isEnemyAlive) return;
+
+            const pPos = player.position;
+            
+            // Vérification de la collision
+            const hitPlayer = 
+                pPos.x < hbEnnemy.pos.x + hbEnnemy.width &&
+                pPos.x + pPos.width > hbEnnemy.pos.x &&
+                pPos.y < hbEnnemy.pos.y + hbEnnemy.height &&
+                pPos.y + pPos.height > hbEnnemy.pos.y;
+
+            if (hitPlayer) {
+                // Le joueur perd une vie
+                player.takeHit();
+                
+                // On vérifie si ce coup a été fatal
+                if (player.isDead()) {
+                    gameOver(player, socketId);
+                }
+                
+                // L'ennemi est détruit par la collision
+                isEnemyAlive = false; 
+            }
+        });
+
+        // On conserve l'ennemi dans le tableau uniquement s'il est encore en vie
+        return isEnemyAlive; 
+    });
+
 	// Nettoyage hors canvas
 
 	    function gameOver(player: Player, socketId: string) {
