@@ -10,6 +10,8 @@ import { Player } from './domain/Player';
 export function startGame(canvas: HTMLCanvasElement): void {
 	canvas.width = 1920;
 	canvas.height = 914;
+	let isGameOver = false;
+	let finalStats: any = null;
 	//Init
 	const socket = io('http://localhost:8080');
 	const context = canvas.getContext('2d')!;
@@ -38,11 +40,65 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		requestAnimationFrame(render);
 	});
 
+	socket.on('game:over',(stats) => {
+		isGameOver = true;
+		finalStats = stats;
+
+	}
+					
+
+)
+
 	//Fonctions affichages
 
 	function render(): void {
+
 		context.clearRect(0, 0, canvas.width, canvas.height);
 		context.fillRect(0, 0, canvas.width, canvas.height);
+		 if (isGameOver && finalStats) {
+            if (images.gameOverBg.complete) {
+                context.drawImage(images.gameOverBg, 0, 0, canvas.width, canvas.height);
+            }
+            context.fillStyle = 'rgba(0, 0, 0, 0.5)'; 
+            context.fillRect(0, 0, canvas.width, canvas.height);
+
+            context.textAlign = 'center';
+
+            context.shadowColor = "black";
+            context.shadowBlur = 10;
+            context.fillStyle = '#ff4500'; 
+            context.font = 'bold 90px "Arial Black", sans-serif';
+            context.fillText('FIN DE LA PARTIE', canvas.width / 2, canvas.height / 2 - 150);
+
+            context.shadowBlur = 0;
+
+            context.fillStyle = '#f0e68c'; 
+            context.font = 'bold 35px Arial, sans-serif';
+            context.fillText(`Temps de survie : ${finalStats.survivalTime} secondes`, canvas.width / 2, canvas.height / 2 - 30);
+            context.fillText(`Ennemis abattus : ${finalStats.enemiesDefeated}`, canvas.width / 2, canvas.height / 2 + 20);
+            
+            context.fillStyle = '#00FFFF';
+            context.font = 'bold 50px "Arial Black", sans-serif';
+            context.fillText(`SCORE FINAL : ${finalStats.score}`, canvas.width / 2, canvas.height / 2 + 100);
+
+            const btnWidth = 280;
+            const btnHeight = 70;
+            const btnX = canvas.width / 2 - btnWidth / 2;
+            const btnY = canvas.height / 2 + 180;
+            
+            context.fillStyle = '#ff8c00';
+            context.fillRect(btnX, btnY, btnWidth, btnHeight);
+            
+            context.lineWidth = 5;
+            context.strokeStyle = '#8b0000';
+            context.strokeRect(btnX, btnY, btnWidth, btnHeight);
+            
+            context.fillStyle = 'white';
+            context.font = 'bold 30px "Arial Black", sans-serif';
+            context.fillText('REJOUER', canvas.width / 2, btnY + 45);
+
+            return; 
+        }
 		context.drawImage(images.background, 0, 0, canvas.width, canvas.height);
 		for (const ennemy of serverState.enemies) {
 			//au lieu de dessiner les ennemis depuis une variable local le tab avant on le fait depuis le server
@@ -154,8 +210,26 @@ export function startGame(canvas: HTMLCanvasElement): void {
     }
 
     canvas.addEventListener('mousedown', (e: MouseEvent) => {
-        const pos = getMousePos(e);
-        socket.emit('player:mousedown', { x: pos.x, y: pos.y });
+
+		 if (isGameOver) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const clickX = (e.clientX - rect.left) * scaleX;
+            const clickY = (e.clientY - rect.top) * scaleY;
+
+            const btnWidth = 200;
+            const btnHeight = 60;
+            const btnX = canvas.width / 2 - btnWidth / 2;
+            const btnY = canvas.height / 2 + 150;
+
+            if (clickX >= btnX && clickX <= btnX + btnWidth && clickY >= btnY && clickY <= btnY + btnHeight) {
+                location.reload(); // Relance la partie
+            }
+        } else {
+			const pos = getMousePos(e);
+			socket.emit('player:mousedown', { x: pos.x, y: pos.y });
+		}
     });
 
     canvas.addEventListener('mouseup', () => {

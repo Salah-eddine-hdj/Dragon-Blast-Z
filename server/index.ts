@@ -10,6 +10,7 @@ const PORT = process.env.PORT || '8080';
 const CANVAS_WIDTH = 1920; //pour gerer le probleme des hitbox mieux que davoir les valeurs en durs
 const CANVAS_HEIGHT = 914;
 
+
 const httpServer = http.createServer();
 const io = new Server(httpServer, { cors: { origin: '*' } });
 
@@ -67,11 +68,17 @@ setInterval(() => {
 
 			if (hit) {
 				gameState.enemies = gameState.enemies.filter(e => e.id !== enemy.id);
+				
+				gameState.scores[proj.ownerId] =
+					(gameState.scores[proj.ownerId] || 0) + 1;
+				const tireur = players.get(proj.ownerId);
+				if(tireur){
+					tireur.ennemieKilled += 1;
+				}
 				gameState.projectiles = gameState.projectiles.filter(
 					p => p.id !== proj.id
 				);
-				gameState.scores[proj.ownerId] =
-					(gameState.scores[proj.ownerId] || 0) + 1;
+
 				break;
 			}
 		}
@@ -79,27 +86,37 @@ setInterval(() => {
 
 	// Nettoyage hors canvas
 
-	function gameOver(player: Player) {
-		console.log('Vous êtes mort');
-	}
+	    function gameOver(player: Player, socketId: string) {
+        // Calcul du temps survécu en secondes
+			const survivalTimeSeconds = Math.floor((Date.now() - player.startTime) / 1000);
+			
+			const finalScore = (player.ennemieKilled * 100) + (survivalTimeSeconds * 10);
+
+			io.to(socketId).emit('game:over', {
+				survivalTime: survivalTimeSeconds,
+				enemiesDefeated: player.ennemieKilled,
+				score: finalScore
+			});
+        
+    }
+
+
 
 	gameState.enemies = gameState.enemies.filter(e => {
 		if (e.pos.x + e.width <= 0) {
-			players.forEach(player => {
+			players.forEach((player,id) => {
 				player.takeHit();
-				if (player.isDead()) gameOver(player);
+				if (player.isDead()){
+					gameOver(player,id);
+				}
 			});
-
-			console.log(
-				'Un ennemi est passé ! Vies restantes :',
-				players.values().next().value?.position.lives
-			);
-
 			return false;
 		}
-
 		return true;
 	});
+
+		
+	
 
 	gameState.projectiles = gameState.projectiles.filter(
 		p => p.pos.x >= 0 && p.pos.x <= CANVAS_WIDTH
@@ -113,7 +130,8 @@ io.on('connection', socket => {
 	console.log(`Nouvelle connexion : ${socket.id}`);
 	const estPremierJoueur = players.size === 0;
 	const character = estPremierJoueur ? 'goku' : 'vegeta';
-
+	const startTime = Date.now();
+	let ennemieKilledByMe = 0;
 	const newPlayer = new Player(CANVAS_HEIGHT, CANVAS_WIDTH, character);
 	newPlayer.character = character;
 	players.set(socket.id, newPlayer);

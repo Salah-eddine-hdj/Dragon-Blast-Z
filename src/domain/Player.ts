@@ -7,6 +7,8 @@ export class Player {
 	private canvasWidth: number;
 	private ModeSouris: boolean = false;
 	public character: string;
+	public startTime: number;
+	public ennemieKilled: number = 0;
 
 	public constructor(
 		canvasHeight: number,
@@ -30,6 +32,8 @@ export class Player {
 			ki: 100,
 			kiMax: 100
 		};
+
+		this.startTime = Date.now();
 	}
 
 	move(): void {
