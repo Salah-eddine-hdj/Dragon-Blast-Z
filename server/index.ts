@@ -9,10 +9,13 @@ const ENEMY_SPEED = 2;
 const PORT = process.env.PORT || '8080';
 const CANVAS_WIDTH = 1920; //pour gerer le probleme des hitbox mieux que davoir les valeurs en durs
 const CANVAS_HEIGHT = 914;
+const startTime = Date.now();
+
 
 
 const httpServer = http.createServer();
 const io = new Server(httpServer, { cors: { origin: '*' } });
+
 
 const gameState: GameState = {
 	enemies: [],
@@ -41,6 +44,20 @@ setInterval(() => {
 
 // --- Boucle de jeu 60fps ---
 setInterval(() => {
+	
+
+	if( players.size === 0){
+		gameState.enemies = [];
+		return;
+
+	}
+
+	if(Date.now() - startTime < 3000){
+		return;
+	}
+
+
+	
 	players.forEach((player, id) => {
 		player.move();
 		//boss.move();
@@ -65,6 +82,8 @@ setInterval(() => {
 				proj.pos.x + proj.width > hbEnnemy.pos.x &&
 				proj.pos.y < hbEnnemy.pos.y + hbEnnemy.height &&
 				proj.pos.y + proj.height > hbEnnemy.pos.y;
+
+			
 
 			if (hit) {
 				gameState.enemies = gameState.enemies.filter(e => e.id !== enemy.id);
@@ -130,11 +149,13 @@ io.on('connection', socket => {
 	console.log(`Nouvelle connexion : ${socket.id}`);
 	const estPremierJoueur = players.size === 0;
 	const character = estPremierJoueur ? 'goku' : 'vegeta';
-	const startTime = Date.now();
 	let ennemieKilledByMe = 0;
 	const newPlayer = new Player(CANVAS_HEIGHT, CANVAS_WIDTH, character);
 	newPlayer.character = character;
 	players.set(socket.id, newPlayer);
+
+
+	
 	gameState.scores[socket.id] = 0;
 	gameState.players[socket.id] = {
 		...newPlayer.position,
@@ -198,6 +219,12 @@ io.on('connection', socket => {
 		delete gameState.players[socket.id];
 		delete gameState.scores[socket.id];
 		console.log(`Déconnexion : ${socket.id}`);
+		if(players.size === 0){
+			gameState.enemies = [];
+			gameState.projectiles = [];
+
+		}	
+		
 	});
 });
 

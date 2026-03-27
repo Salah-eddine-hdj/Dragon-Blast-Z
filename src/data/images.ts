@@ -24,7 +24,7 @@ images.button.src = 'images/button.png';
 images.vegeta.src = 'images/vegeta/attack/attack_right.png';
 images.gokuSprites.src = 'images/goku/gokuSprite.png';
 images.vegetaSprites.src = 'images/vegeta/vegetaSprites.png';
-images.friezer.src = 'images/vegeta/vegetaSprites.png';
+images.friezer.src = 'images/enemies/frizer.png';
 images.gameOverBg.src = 'images/background/gameOverBg.jpg'
 images.vegetaIcon.src = 'images/vegeta/vegeta_pfp.png'
 
