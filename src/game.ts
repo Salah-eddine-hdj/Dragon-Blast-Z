@@ -13,7 +13,7 @@ export function startGame(canvas: HTMLCanvasElement): void {
 	let isGameOver = false;
 	let finalStats: any = null;
 	//Init
-	const socket = io('http://localhost:8080');
+	const socket = io(window.location.hostname + ':8080');
 	const context = canvas.getContext('2d')!;
 
 	let serverState: GameState = {
