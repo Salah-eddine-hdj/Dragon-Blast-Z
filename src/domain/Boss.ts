@@ -3,7 +3,6 @@ import type { Hitbox } from '../../common/Hitbox';
 import type { Position } from '../../common/Position';
 
 export class Boss implements EnemyStat {
-	//jpense que cest mieux que faire extends
 	pos: Position;
 	speed: number;
 	width: number;
@@ -11,6 +10,7 @@ export class Boss implements EnemyStat {
 	shoots: boolean;
 	vy: number;
 	vx: number;
+
 	constructor(
 		canvasWidth: number,
 		randomY: number,
@@ -18,40 +18,46 @@ export class Boss implements EnemyStat {
 		imageHeight: number,
 		shoots: boolean
 	) {
-		this.pos = { x: canvasWidth, y: randomY };
-		this.speed = 2.5;
 		this.width = imageWidth;
 		this.height = imageHeight;
-		this.shoots = true;
-		this.vx = -this.speed;
-		this.vy = -this.speed;
-	}
+		this.speed = 2.5;
+		this.shoots = shoots;
 
-	outField(): boolean {
-		return false; // le boss peut pas sortir si il est pas mort
+		this.pos = { x: 1500, y: 914 / 2 };
+
+		this.vx = -this.speed;
+		this.vy = this.speed;
 	}
 
 	move(): void {
-		//va bouger en zigzag comme le monstre du 1er tp et rebondit sur les cotes du canvas
 		this.pos.x += this.vx;
 		this.pos.y += this.vy;
-		if (this.pos.x <= 0 || this.pos.x + this.width >= 1920) {
-			this.vx *= -1;
+		if (this.pos.x <= 960) {
+			this.vx = Math.abs(this.vx);
+			this.pos.x = 960;
+		} else if (this.pos.x + this.width >= 1920) {
+			this.vx = -Math.abs(this.vx);
+			this.pos.x = 1920 - this.width;
 		}
-		if (this.pos.y <= 0 || this.pos.y + this.height >= 914) {
-			this.vy *= -1;
+		if (this.pos.y <= 0) {
+			this.vy = Math.abs(this.vy);
+			this.pos.y = 0;
+		} else if (this.pos.y + this.height >= 914) {
+			this.vy = -Math.abs(this.vy);
+			this.pos.y = 914 - this.height;
 		}
 	}
 
 	getHitbox(): Hitbox {
 		const padding = 10;
 		return {
-			pos: {
-				x: this.pos.x + padding, // on ajoute le padding pour faire en sorte de pas toucher en tappant lextremite de limage mais le centre
-				y: this.pos.y + padding,
-			},
-			width: 300 - padding * 2,
-			height: 300 - padding * 2,
+			pos: { x: this.pos.x + padding, y: this.pos.y + padding },
+			width: this.width - padding * 2,
+			height: this.height - padding * 2,
 		};
+	}
+
+	outField(): boolean {
+		return false;
 	}
 }

@@ -4,13 +4,12 @@ import type { ProjectileStat } from '../common/ProjectileStat.ts';
 import type { EnemyState, GameState } from './types';
 import { Player } from '../src/domain/Player.ts';
 import type { Hitbox } from '../common/Hitbox.ts';
+import { BossManager } from './BossManager.ts';
 
 const ENEMY_SPEED = 2;
 const PORT = process.env.PORT || '8080';
 const CANVAS_WIDTH = 1920; //pour gerer le probleme des hitbox mieux que davoir les valeurs en durs
 const CANVAS_HEIGHT = 914;
-
-
 
 const httpServer = http.createServer();
 const io = new Server(httpServer, { cors: { origin: '*' } });
@@ -18,31 +17,29 @@ const io = new Server(httpServer, { cors: { origin: '*' } });
 let startTime = Date.now();
 let isGameOver = false;
 
-
 const gameState: GameState = {
 	enemies: [],
 	scores: {},
 	players: {},
 	projectiles: [],
+	boss: null,
 };
 
+const bossManager = new BossManager(CANVAS_WIDTH, CANVAS_HEIGHT);
 let enemyIdCounter = 0;
 let projectileIdCounter = 0;
 const players = new Map<string, Player>();
 
 //fonction de spawn de game .ts
 setInterval(() => {
-
-	if( players.size === 0){
+	if (players.size === 0) {
 		gameState.enemies = [];
 		return;
-
 	}
 
-	if(Date.now() - startTime < 3000){
+	if (Date.now() - startTime < 3000) {
 		return;
 	}
-
 
 	if (gameState.enemies.length >= 20) return;
 	gameState.enemies.push({
@@ -58,16 +55,17 @@ setInterval(() => {
 
 // --- Boucle de jeu 60fps ---
 setInterval(() => {
-	
+	// Calcul du score total équipe → mise à jour du boss (spawn + déplacement)
+	const totalTeamScore = Object.values(gameState.scores).reduce(
+		(sum, s) => sum + s,
+		0
+	);
+	bossManager.update(totalTeamScore);
 
-	
-
-
-	
+	// Synchronise l'état du boss vers le client
+	gameState.boss = bossManager.getState();
 	players.forEach((player, id) => {
-
-
-		if(!player.isDead()){
+		if (!player.isDead()) {
 			player.move();
 			//boss.move();
 			player.regenKi();
@@ -81,8 +79,6 @@ setInterval(() => {
 		proj.pos.y += proj.vy * proj.speed;
 	}
 
-	
-
 	// Collisions projectile -> ennemi
 	for (const proj of gameState.projectiles) {
 		for (const enemy of gameState.enemies) {
@@ -95,15 +91,13 @@ setInterval(() => {
 				proj.pos.y < hbEnnemy.pos.y + hbEnnemy.height &&
 				proj.pos.y + proj.height > hbEnnemy.pos.y;
 
-			
-
 			if (hit) {
 				gameState.enemies = gameState.enemies.filter(e => e.id !== enemy.id);
-				
+
 				gameState.scores[proj.ownerId] =
 					(gameState.scores[proj.ownerId] || 0) + 1;
 				const tireur = players.get(proj.ownerId);
-				if(tireur){
+				if (tireur) {
 					tireur.ennemieKilled += 1;
 				}
 				gameState.projectiles = gameState.projectiles.filter(
@@ -114,74 +108,91 @@ setInterval(() => {
 			}
 		}
 	}
+	// Collisions projectile -> boss
+	if (bossManager.isAlive()) {
+		for (const proj of gameState.projectiles) {
+			const projHb: Hitbox = {
+				pos: proj.pos,
+				width: proj.width,
+				height: proj.height,
+			};
+			if (bossManager.collidesWithHitbox(projHb)) {
+				gameState.projectiles = gameState.projectiles.filter(
+					p => p.id !== proj.id
+				);
+				const killed = bossManager.hit();
+				if (killed) {
+					gameState.scores[proj.ownerId] =
+						(gameState.scores[proj.ownerId] || 0) + 5;
+					console.log('[Boss] Vaincu !');
+				}
+				break;
+			}
+		}
+	}
 
-
-	  gameState.enemies = gameState.enemies.filter(enemy => {
-        const hbEnnemy = getEnemyHitbox(enemy);
-        let isEnemyAlive = true;
-
+	gameState.enemies = gameState.enemies.filter(enemy => {
+		const hbEnnemy = getEnemyHitbox(enemy);
+		let isEnemyAlive = true;
 
 		if (enemy.pos.x + enemy.width <= 0) {
-            // L'ennemi sort de l'écran : on tape tous les joueurs VIVANTS
-            players.forEach(player => {
-                if (!player.isDead()) {
-                    player.takeHit();
-                }
-            });
-            return false; 
-        }
-       
-        //  Collision avec les joueurs
-        players.forEach((player, socketId) => {
-            // Si le joueur est déjà mort ou que l'ennemi vient d'exploser, on passe au suivant
-            if (player.isDead() || !isEnemyAlive) return;
+			// L'ennemi sort de l'écran : on tape tous les joueurs VIVANTS
+			players.forEach(player => {
+				if (!player.isDead()) {
+					player.takeHit();
+				}
+			});
+			return false;
+		}
 
-            const pPos = player.position;
-            
-            // Vérification de la collision
-            const hitPlayer = 
-                pPos.x < hbEnnemy.pos.x + hbEnnemy.width &&
-                pPos.x + pPos.width > hbEnnemy.pos.x &&
-                pPos.y < hbEnnemy.pos.y + hbEnnemy.height &&
-                pPos.y + pPos.height > hbEnnemy.pos.y;
+		//  Collision avec les joueurs
+		players.forEach((player, socketId) => {
+			// Si le joueur est déjà mort ou que l'ennemi vient d'exploser, on passe au suivant
+			if (player.isDead() || !isEnemyAlive) return;
 
-            if (hitPlayer) {
-                // Le joueur perd une vie
-                player.takeHit();
+			const pPos = player.position;
+
+			// Vérification de la collision
+			const hitPlayer =
+				pPos.x < hbEnnemy.pos.x + hbEnnemy.width &&
+				pPos.x + pPos.width > hbEnnemy.pos.x &&
+				pPos.y < hbEnnemy.pos.y + hbEnnemy.height &&
+				pPos.y + pPos.height > hbEnnemy.pos.y;
+
+			if (hitPlayer) {
+				// Le joueur perd une vie
+				player.takeHit();
 				isEnemyAlive = false;
-            
-                
-            }
-        });
+			}
+		});
 
-        // On conserve l'ennemi dans le tableau uniquement s'il est encore en vie
-        return isEnemyAlive; 
-    });
+		// On conserve l'ennemi dans le tableau uniquement s'il est encore en vie
+		return isEnemyAlive;
+	});
 
 	// Nettoyage hors canvas
 
-	    function gameOver(player: Player, socketId: string) {
-        // Calcul du temps survécu en secondes
-			const survivalTimeSeconds = Math.floor((Date.now() - player.startTime) / 1000);
-			
-			const finalScore = (player.ennemieKilled * 100) + (survivalTimeSeconds * 10);
+	function gameOver(player: Player, socketId: string) {
+		// Calcul du temps survécu en secondes
+		const survivalTimeSeconds = Math.floor(
+			(Date.now() - player.startTime) / 1000
+		);
 
-			io.to(socketId).emit('game:over', {
-				survivalTime: survivalTimeSeconds,
-				enemiesDefeated: player.ennemieKilled,
-				score: finalScore
-			});
-        
-    }
+		const finalScore = player.ennemieKilled * 100 + survivalTimeSeconds * 10;
 
-
+		io.to(socketId).emit('game:over', {
+			survivalTime: survivalTimeSeconds,
+			enemiesDefeated: player.ennemieKilled,
+			score: finalScore,
+		});
+	}
 
 	gameState.enemies = gameState.enemies.filter(e => {
 		if (e.pos.x + e.width <= 0) {
-			players.forEach((player,id) => {
+			players.forEach((player, id) => {
 				player.takeHit();
-				if (player.isDead()){
-					gameOver(player,id);
+				if (player.isDead()) {
+					gameOver(player, id);
 				}
 			});
 			return false;
@@ -189,37 +200,33 @@ setInterval(() => {
 		return true;
 	});
 
-		
-	
-
 	gameState.projectiles = gameState.projectiles.filter(
 		p => p.pos.x >= 0 && p.pos.x <= CANVAS_WIDTH
 	);
 
-
 	let allDead = true;
-    let totalTeamKills = 0;
+	let totalTeamKills = 0;
 
-    players.forEach(player => {
-        if (!player.isDead()) {
-            allDead = false; // Au moins un joueur est encore en vie !
-        }
-        totalTeamKills += player.ennemieKilled; // On additionne les kills 
-    });
+	players.forEach(player => {
+		if (!player.isDead()) {
+			allDead = false; // Au moins un joueur est encore en vie !
+		}
+		totalTeamKills += player.ennemieKilled; // On additionne les kills
+	});
 
-    // Si tt le monde est mort et qu'on n'a pas encore envoyé l'écran de fin
-    if (allDead && players.size > 0 && !isGameOver) {
-        isGameOver = true; 
+	// Si tt le monde est mort et qu'on n'a pas encore envoyé l'écran de fin
+	if (allDead && players.size > 0 && !isGameOver) {
+		isGameOver = true;
 
-        const survivalTimeSeconds = Math.floor((Date.now() - startTime) / 1000);
-        const finalTeamScore = (totalTeamKills * 100) + (survivalTimeSeconds * 10);
+		const survivalTimeSeconds = Math.floor((Date.now() - startTime) / 1000);
+		const finalTeamScore = totalTeamKills * 100 + survivalTimeSeconds * 10;
 
-        io.emit('game:over', {
-            survivalTime: survivalTimeSeconds,
-            enemiesDefeated: totalTeamKills,
-            score: finalTeamScore
-        });
-    }
+		io.emit('game:over', {
+			survivalTime: survivalTimeSeconds,
+			enemiesDefeated: totalTeamKills,
+			score: finalTeamScore,
+		});
+	}
 
 	io.emit('game:state', gameState);
 }, 1000 / 60);
@@ -233,8 +240,6 @@ io.on('connection', socket => {
 	newPlayer.character = character;
 	players.set(socket.id, newPlayer);
 
-
-	
 	gameState.scores[socket.id] = 0;
 	gameState.players[socket.id] = {
 		...newPlayer.position,
@@ -248,41 +253,38 @@ io.on('connection', socket => {
 
 	socket.on('player:keydown', (key: string) => {
 		const player = players.get(socket.id);
-        if (player && !player.isDead()){
+		if (player && !player.isDead()) {
 			player.setDirection(key, true);
-		} 
+		}
 	});
 
 	socket.on('player:keyup', (key: string) => {
 		players.get(socket.id)?.setDirection(key, false);
 	});
 
+	socket.on('player:mousedown', (data: { x: number; y: number }) => {
+		const player = players.get(socket.id);
+		if (player) {
+			player.resetTarget();
+			player.metModeSouris();
+			player.setPositionCible(data.x, data.y);
+		}
+	});
 
-	// ... tes autres sockets (keydown, keyup) ...
+	socket.on('player:mouseup', () => {
+		const player = players.get(socket.id);
+		if (player) {
+			player.resetTarget();
+			player.enleveModeSouris();
+		}
+	});
 
-    socket.on('player:mousedown', (data: { x: number; y: number }) => {
-        const player = players.get(socket.id);
-        if (player) {
-            player.resetTarget();
-            player.metModeSouris();
-            player.setPositionCible(data.x, data.y);
-        }
-    });
-
-    socket.on('player:mouseup', () => {
-        const player = players.get(socket.id);
-        if (player) {
-            player.resetTarget();
-            player.enleveModeSouris();
-        }
-    });
-
-    socket.on('player:mousemove', (data: { x: number; y: number }) => {
-        const player = players.get(socket.id);
-        if (player && player.getIsMouseMode) {
-            player.setPositionCible(data.x, data.y);
-        }
-    });
+	socket.on('player:mousemove', (data: { x: number; y: number }) => {
+		const player = players.get(socket.id);
+		if (player && player.getIsMouseMode) {
+			player.setPositionCible(data.x, data.y);
+		}
+	});
 
 	socket.on('player:shoot', (proj: ProjectileStat) => {
 		const player = players.get(socket.id);
@@ -301,31 +303,29 @@ io.on('connection', socket => {
 		delete gameState.players[socket.id];
 		delete gameState.scores[socket.id];
 		console.log(`Déconnexion : ${socket.id}`);
-		if(players.size === 0){
+		if (players.size === 0) {
 			gameState.enemies = [];
 			gameState.projectiles = [];
-
-		}	
-		
+		}
 	});
 
-
-
 	socket.on('game:restart', () => {
-        // 1. On réinitialise TOUS les joueurs connectés
-        players.forEach(player => {
-            player.reset();
-        });
+		// 1. On réinitialise TOUS les joueurs connectés
+		players.forEach(player => {
+			player.reset();
+		});
 
-        // 2. On nettoie la carte
-        gameState.enemies = [];
-        gameState.projectiles = [];
-        
-        startTime = Date.now();
+		// 2. On nettoie la carte
+		gameState.enemies = [];
+		gameState.projectiles = [];
+		bossManager.reset();
+		gameState.boss = null;
+
+		startTime = Date.now();
 		isGameOver = false;
 
-        io.emit('game:restarted'); 
-    });
+		io.emit('game:restarted');
+	});
 });
 
 httpServer.listen(PORT, () => {
@@ -336,7 +336,7 @@ function getEnemyHitbox(enemy: EnemyState): Hitbox {
 	const padding = 8;
 	return {
 		pos: { x: enemy.pos.x + padding, y: enemy.pos.y + padding },
-		width: enemy.height - padding * 2,
-		height: enemy.width - padding * 2,
+		width: enemy.width - padding * 2,
+		height: enemy.height - padding * 2,
 	};
 }

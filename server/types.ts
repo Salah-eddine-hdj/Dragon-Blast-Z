@@ -20,4 +20,13 @@ export interface GameState {
 	scores: Record<string, number>;
 	players: Record<string, PlayerStat>;
 	projectiles: ProjectileState[];
+	boss: BossState | null;
+}
+
+export interface BossState {
+	pos: Position;
+	width: number;
+	height: number;
+	hp: number;
+	maxHp: number;
 }
