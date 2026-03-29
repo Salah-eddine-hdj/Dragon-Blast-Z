@@ -10,10 +10,9 @@ body {
 }
 
 body {
-    background-image: url("../images/autres/back.png");
-    background-size: cover;      
-    background-position: center;  
-
+    background-image: url("../images/autres/fondGlobal.avif");
+    background-size: cover;
+    background-position: center;
 }
 
 h1 em {
@@ -51,6 +50,7 @@ h1 em {
     justify-content: center;
     align-items: center;
     height: 100vh;
+    width: 100%;
     margin-top: -10%;
     transform: translateY(300px);
 }
@@ -58,23 +58,36 @@ h1 em {
 .button {
     display: flex;
     flex-direction: column;
-    gap: 20px; 
+    width: 30%;
+    height: 100%;
+    gap: 20px;
+}
+
+
+/* Bouton retour en haut à gauche */
+
+.retour {
+    position: absolute;
+    top: 200px;
+    left: 20px;
+    width: auto;
+    min-width: 140px;
+    max-width: 200px;
+    padding: 10px 20px;
+    font-size: clamp(14px, 1.5vw, 20px);
+    z-index: 1000;
 }
 
 #menu-button {
-    display: flex;
-    padding: 0.8em 1.5em; 
+    padding: 0.8em 1.5em;
     border: black solid 4px;
     background-color: orange;
-    color: red;
+    color: wheat;
     font-weight: bold;
-
     font-size: clamp(18px, 2vw, 28px);
-    
     -webkit-text-stroke: 1.5px black;
     text-shadow: 2px 2px 0 black;
-
-    width: 250px; 
+    width: 100%;
     text-align: center;
 }
 
@@ -83,31 +96,40 @@ h1 em {
     transition: 0.2s;
 }
 
+.button #menu-button {
+    width: 100%;
+}
+
+
 /*Credits*/
 
 #img-credits img {
     position: absolute;
-    left: 30%;
-    bottom: -20%;
-    transform: translate(-40%, -50%);
-    max-width: 600px;
-    width: 50%;
+    left: 25%;
+    top: 60%;
+    transform: translate(-50%, -50%);
+    width: min(40%, 500px);
     height: auto;
-    image-rendering: pixelated;
-    
+    z-index: 1;
+    /* derrière */
+    opacity: 0.9;
+    /* léger effet visuel sympa */
 }
 
 #credits {
     position: absolute;
-    right: 20%;
-    bottom: 10%;
-    width: 50%;
-    max-width: 600px;
-    background-color: beige;
+    top: 400px;
+    left: 55%;
+    transform: translateX(-50%);
+    width: min(80%, 500px);
+    max-height: calc(100vh - 260px);
+    overflow-y: auto;
+    background-color: rgba(245, 245, 220, 0.95);
     border: 6px solid;
-    padding: 2vh;
+    padding: 20px;
     box-shadow: 10px 10px 0px darkred;
     font-size: clamp(16px, 2vw, 28px);
+    z-index: 2;
 }
 
 #menu-credits {
@@ -141,12 +163,6 @@ h1 em {
     line-height: 2;
 }
 
-#menu-credit .retour {
-    position: absolute;
-    left: 70%;
-    bottom: -20%;
-    transform: translate(-40%, -50%);
-}
 
 /*Affichage des pages*/
 
