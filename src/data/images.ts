@@ -11,7 +11,8 @@ export const images = {
 	vegetaSprites: new Image(),
 	vegetaIcon: new Image(),
 	friezer: new Image(),
-	gameOverBg: new Image()
+	gameOverBg: new Image(),
+	dragonBall: new Image(),
 };
 
 images.goku.src = 'images/goku/move/move_right.png';
@@ -25,6 +26,6 @@ images.vegeta.src = 'images/vegeta/attack/attack_right.png';
 images.gokuSprites.src = 'images/goku/gokuSprite.png';
 images.vegetaSprites.src = 'images/vegeta/vegetaSprites.png';
 images.friezer.src = 'images/enemies/frizer.png';
-images.gameOverBg.src = 'images/background/gameOverBg.jpg'
-images.vegetaIcon.src = 'images/vegeta/vegeta_pfp.png'
-
+images.gameOverBg.src = 'images/background/gameOverBg.jpg';
+images.vegetaIcon.src = 'images/vegeta/vegeta_pfp.png';
+images.dragonBall.src = 'images/dragonBall.png';

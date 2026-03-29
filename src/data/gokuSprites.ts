@@ -15,6 +15,7 @@ export const gokuSprites = {
 		{ sx: 535, sy: 922, width: 44, height: 61 },
 		{ sx: 600, sy: 905, width: 63, height: 78 },
 		{ sx: 682, sy: 928, width: 27, height: 55 },
+		{ sx: 120, sy: 1046, width: 33, height: 52 },
 	],
 
 	kamehameha: [
@@ -35,6 +36,12 @@ export const gokuSprites = {
 };
 
 export function choisirSpriteGoku(pos: PlayerStat) {
+	if (pos.isSuperSaiyan) {
+		const tempsEcoule = Date.now() - pos.transformationAt;
+		const frameIndex = Math.min(Math.floor(tempsEcoule / 100), 5);
+
+		return gokuSprites.superSaiyan[frameIndex];
+	}
 	if (pos.vy < 0) return gokuSprites.mouvements.haut;
 
 	if (pos.vy > 0) return gokuSprites.mouvements.bas;

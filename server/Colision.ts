@@ -128,3 +128,31 @@ export function handleEnemiesVsPlayers(
 		return true;
 	});
 }
+
+export function handleDragonBallCollisions(
+	gameState: GameState,
+	players: Map<string, Player>
+): void {
+	gameState.dragonBalls = gameState.dragonBalls.filter(db => {
+		let picked = false;
+
+		for (const [, player] of players) {
+			if (player.isDead()) continue;
+
+			const pPos = player.position;
+			const playerHb: Hitbox = {
+				pos: { x: pPos.x, y: pPos.y },
+				width: pPos.width,
+				height: pPos.height,
+			};
+			const dbHb: Hitbox = { pos: db.pos, width: 40, height: 40 };
+
+			if (hitboxOverlap(playerHb, dbHb)) {
+				player.collectDragonBall();
+				picked = true;
+				break;
+			}
+		}
+		return !picked;
+	});
+}

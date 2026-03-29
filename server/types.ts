@@ -3,6 +3,11 @@ import type { ProjectileStat } from '../common/ProjectileStat';
 import type { Position } from '../common/Position';
 
 //nouveau types uniquement cote serveur le clien sen fout de savoir tout ca
+export interface DragonBall {
+	id: string;
+	pos: Position;
+	expiresAt: number;
+}
 export interface EnemyState {
 	id: string;
 	pos: Position;
@@ -22,6 +27,7 @@ export interface GameState {
 	projectiles: ProjectileState[];
 	boss: BossState | null;
 	enemyProjectiles: EnemyProjectile[];
+	dragonBalls: DragonBall[];
 }
 
 export interface BossState {

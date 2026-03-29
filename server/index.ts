@@ -10,6 +10,7 @@ import {
 	handleProjectileVsBoss,
 	handleBossProjectilesVsPlayers,
 	handleEnemiesVsPlayers,
+	handleDragonBallCollisions,
 } from './Colision.ts';
 import { checkTeamGameOver } from './GamOver.ts';
 
@@ -31,12 +32,26 @@ const gameState: GameState = {
 	projectiles: [],
 	boss: null,
 	enemyProjectiles: [],
+	dragonBalls: [],
 };
 
 const bossManager = new BossManager(CANVAS_WIDTH, CANVAS_HEIGHT);
 let enemyIdCounter = 0;
 let projectileIdCounter = 0;
 const players = new Map<string, Player>();
+
+setInterval(() => {
+	if (players.size === 0 || isGameOver) return;
+
+	gameState.dragonBalls.push({
+		id: `db${Date.now()}`,
+		pos: {
+			x: Math.random() * (CANVAS_WIDTH - 100) + 50,
+			y: Math.random() * (CANVAS_HEIGHT - 100) + 50,
+		},
+		expiresAt: Date.now() + 8000, // bouge après 8 secondes si non ramassée
+	});
+}, 10000);
 
 setInterval(() => {
 	if (players.size === 0) {
@@ -66,6 +81,10 @@ setInterval(() => {
 		}
 		gameState.players[id] = { ...player.position, character: player.character };
 	});
+	gameState.dragonBalls = gameState.dragonBalls.filter(
+		db => db.expiresAt > Date.now()
+	);
+	handleDragonBallCollisions(gameState, players);
 	for (const enemy of gameState.enemies) enemy.pos.x -= ENEMY_SPEED;
 	for (const proj of gameState.projectiles) {
 		proj.pos.x += proj.vx * proj.speed;

@@ -14,4 +14,7 @@ export interface PlayerStat {
 	character: string;
 	pseudo: string;
 	score: number;
+	dragonBallCount: number;
+	isSuperSaiyan: boolean;
+	transformationAt: number;
 }

@@ -7,7 +7,6 @@ import { startGame } from './game.ts';
 const ecrans = {
 	mainEcran: document.querySelector('#menu-main') as HTMLElement,
 	creditsEcran: document.querySelector('#menu-credit') as HTMLElement,
-	optionEcran: document.querySelector('#menu-option') as HTMLElement,
 	scoreboardEcran: document.querySelector('#menu-scoreboard') as HTMLElement,
 };
 
@@ -53,16 +52,12 @@ buttons.forEach(button => {
 				showScreen('creditsEcran');
 				break;
 
-			case 'options':
-				showScreen('optionEcran');
-				break;
-
 			case 'scoreboard':
 				showScreen('scoreboardEcran');
 				break;
 			case 'retour':
-    			showScreen('mainEcran');
-   	 			break;
+				showScreen('mainEcran');
+				break;
 		}
 	});
 });

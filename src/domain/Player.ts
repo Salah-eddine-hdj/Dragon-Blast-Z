@@ -9,6 +9,10 @@ export class Player {
 	public character: string;
 	public startTime: number;
 	public ennemieKilled: number = 0;
+	public dragonBallCount: number = 0;
+	public isSuperSaiyan: boolean = false;
+	private ssjTimeout: NodeJS.Timeout | null = null;
+	public transformationAt: number = 0;
 
 	public constructor(
 		canvasHeight: number,
@@ -30,7 +34,7 @@ export class Player {
 			targetX: 0,
 			targetY: canvasHeight / 2,
 			ki: 100,
-			kiMax: 100
+			kiMax: 100,
 		};
 
 		this.startTime = Date.now();
@@ -38,23 +42,26 @@ export class Player {
 
 	move(): void {
 		// gere le dep de la souris
+		const currentSpeed = this.isSuperSaiyan
+			? this.stat.speed * 1.5
+			: this.stat.speed;
 
 		if (this.ModeSouris) {
 			const dx = this.stat.targetX - this.stat.x;
 			const dy = this.stat.targetY - this.stat.y;
 			const distance = Math.sqrt(dx * dx + dy * dy);
 
-			if (distance > this.stat.speed) {
-				this.stat.x += (dx / distance) * this.stat.speed;
-				this.stat.y += (dy / distance) * this.stat.speed;
+			if (distance > currentSpeed) {
+				this.stat.x += (dx / distance) * currentSpeed;
+				this.stat.y += (dy / distance) * currentSpeed;
 			} else {
 				this.stat.x = this.stat.targetX;
 				this.stat.y = this.stat.targetY;
 			}
 		} else {
 			// Déplacement clavier
-			this.stat.x += this.stat.vx * this.stat.speed;
-			this.stat.y += this.stat.vy * this.stat.speed;
+			this.stat.x += this.stat.vx * currentSpeed;
+			this.stat.y += this.stat.vy * currentSpeed;
 		}
 
 		this.stat.x = Math.max(
@@ -103,10 +110,6 @@ export class Player {
 		return null;
 	}
 
-	get position(): PlayerStat {
-		return this.stat;
-	}
-
 	setCharacter(name: string) {
 		this.character = name;
 	}
@@ -152,22 +155,45 @@ export class Player {
 		}
 		return false;
 	}
+	collectDragonBall(): void {
+		this.dragonBallCount++;
+		if (this.dragonBallCount >= 3 && !this.isSuperSaiyan) {
+			this.transformSSJ();
+		}
+	}
+	private transformSSJ(): void {
+		this.isSuperSaiyan = true;
+		this.transformationAt = Date.now();
+		this.dragonBallCount = 0;
+		this.ssjTimeout = setTimeout(() => {
+			this.isSuperSaiyan = false;
+			this.transformationAt = 0;
+		}, 15000);
+	}
 
 	regenKi(): void {
-		if (this.stat.ki + 0.5 < this.stat.kiMax) {
-			this.stat.ki += 0.5;
+		const regen = this.isSuperSaiyan ? 1.5 : 0.5;
+		if (this.stat.ki + regen < this.stat.kiMax) {
+			this.stat.ki += regen;
 		}
 	}
 
+	public reset(): void {
+		this.stat.lives = 3;
+		this.stat.ki = this.stat.kiMax;
 
-    public reset(): void {
-        this.stat.lives = 3; 
-        this.stat.ki = this.stat.kiMax; 
-        
-        this.stat.x = 0;
-        this.stat.y = this.canvasHeight / 2;
-        
-        this.startTime = Date.now();
-        this.ennemieKilled = 0;
-    }
+		this.stat.x = 0;
+		this.stat.y = this.canvasHeight / 2;
+
+		this.startTime = Date.now();
+		this.ennemieKilled = 0;
+	}
+	get position(): any {
+		return {
+			...this.stat,
+			isSuperSaiyan: this.isSuperSaiyan,
+			dragonBallCount: this.dragonBallCount,
+			transformationAt: this.transformationAt,
+		};
+	}
 }

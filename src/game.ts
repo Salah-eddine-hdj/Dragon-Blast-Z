@@ -24,6 +24,7 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		projectiles: [],
 		boss: null,
 		enemyProjectiles: [],
+		dragonBalls: [],
 	};
 	let myId: string;
 
@@ -63,6 +64,9 @@ export function startGame(canvas: HTMLCanvasElement): void {
 			renderGameOver(context, canvas, finalStats, images);
 			return;
 		}
+		for (const db of serverState.dragonBalls) {
+			context.drawImage(images.dragonBall, db.pos.x, db.pos.y, 100, 100);
+		}
 
 		for (const ennemy of serverState.enemies) {
 			context.drawImage(images.saibaman, ennemy.pos.x, ennemy.pos.y, 60, 60);
@@ -78,7 +82,6 @@ export function startGame(canvas: HTMLCanvasElement): void {
 				boss.height
 			);
 		}
-		// Projectiles du boss — cercle violet avec noyau blanc
 		for (const proj of serverState.enemyProjectiles) {
 			const cx = proj.pos.x + proj.width / 2;
 			const cy = proj.pos.y + proj.height / 2;
@@ -135,6 +138,7 @@ export function startGame(canvas: HTMLCanvasElement): void {
 				);
 				context.drawImage(images.vegetaIcon, 105, 5, 100, 100);
 			}
+			if (pos.isSuperSaiyan) context.restore();
 			if (id === myId) {
 				renderLives(pos);
 				renderKi(pos);
