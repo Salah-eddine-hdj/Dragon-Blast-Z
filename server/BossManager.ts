@@ -16,8 +16,8 @@ export class BossManager {
 	private projectiles: EnemyProjectile[] = [];
 	private lastShotTime = 0;
 	private projectileIdCounter = 0;
-	private static readonly SHOOT_INTERVAL = 2000;
-	private static readonly PROJECTILE_SPEED = 5;
+	private static SHOOT_INTERVAL = 2000;
+	private static PROJECTILE_SPEED = 5;
 
 	constructor(canvasWidth: number, canvasHeight: number) {
 		this.canvasWidth = canvasWidth;
