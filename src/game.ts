@@ -6,6 +6,7 @@ import { gokuSprites, choisirSpriteGoku } from './data/gokuSprites';
 import { choisirSpriteVegeta } from './data/vegetaSprites';
 import type { PlayerStat } from '../common/PlayerStat';
 import { renderGameOver } from './client/render';
+import type { Position } from '../common/Position.ts';
 
 export function startGame(canvas: HTMLCanvasElement): void {
 	canvas.width = 1920;
@@ -22,6 +23,7 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		players: {},
 		projectiles: [],
 		boss: null,
+		enemyProjectiles: [],
 	};
 	let myId: string;
 
@@ -75,6 +77,19 @@ export function startGame(canvas: HTMLCanvasElement): void {
 				boss.width,
 				boss.height
 			);
+		}
+		// Projectiles du boss — cercle violet avec noyau blanc
+		for (const proj of serverState.enemyProjectiles) {
+			const cx = proj.pos.x + proj.width / 2;
+			const cy = proj.pos.y + proj.height / 2;
+			context.fillStyle = '#cc00ff';
+			context.beginPath();
+			context.arc(cx, cy, proj.width / 2, 0, Math.PI * 2);
+			context.fill();
+			context.fillStyle = '#ffffff';
+			context.beginPath();
+			context.arc(cx, cy, proj.width / 4, 0, Math.PI * 2);
+			context.fill();
 		}
 		for (const proj of serverState.projectiles) {
 			// pareil qu avec les ennemis

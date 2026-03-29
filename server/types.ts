@@ -21,6 +21,7 @@ export interface GameState {
 	players: Record<string, PlayerStat>;
 	projectiles: ProjectileState[];
 	boss: BossState | null;
+	enemyProjectiles: EnemyProjectile[];
 }
 
 export interface BossState {
@@ -29,4 +30,8 @@ export interface BossState {
 	height: number;
 	hp: number;
 	maxHp: number;
+}
+
+export interface EnemyProjectile extends ProjectileStat {
+	id: string;
 }

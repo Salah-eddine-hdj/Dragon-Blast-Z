@@ -5,6 +5,7 @@ import type { EnemyState, GameState } from './types';
 import { Player } from '../src/domain/Player.ts';
 import type { Hitbox } from '../common/Hitbox.ts';
 import { BossManager } from './BossManager.ts';
+import type { Position } from '../common/Position.ts';
 
 const ENEMY_SPEED = 2;
 const PORT = process.env.PORT || '8080';
@@ -23,6 +24,7 @@ const gameState: GameState = {
 	players: {},
 	projectiles: [],
 	boss: null,
+	enemyProjectiles: [],
 };
 
 const bossManager = new BossManager(CANVAS_WIDTH, CANVAS_HEIGHT);
@@ -60,10 +62,10 @@ setInterval(() => {
 		(sum, s) => sum + s,
 		0
 	);
-	bossManager.update(totalTeamScore);
-
-	// Synchronise l'état du boss vers le client
+	const alivePlayers = getAlivePlayers();
+	bossManager.update(totalTeamScore, alivePlayers);
 	gameState.boss = bossManager.getState();
+	gameState.enemyProjectiles = bossManager.getProjectiles();
 	players.forEach((player, id) => {
 		if (!player.isDead()) {
 			player.move();
@@ -126,6 +128,22 @@ setInterval(() => {
 						(gameState.scores[proj.ownerId] || 0) + 5;
 					console.log('[Boss] Vaincu !');
 				}
+				break;
+			}
+		}
+	}
+	for (const bProj of bossManager.getProjectiles()) {
+		for (const [, player] of players) {
+			if (player.isDead()) continue;
+			const pPos = player.position;
+			const hit =
+				bProj.pos.x < pPos.x + pPos.width &&
+				bProj.pos.x + bProj.width > pPos.x &&
+				bProj.pos.y < pPos.y + pPos.height &&
+				bProj.pos.y + bProj.height > pPos.y;
+			if (hit) {
+				player.takeHit();
+				bossManager.removeProjectile(bProj.id);
 				break;
 			}
 		}
@@ -320,6 +338,7 @@ io.on('connection', socket => {
 		gameState.projectiles = [];
 		bossManager.reset();
 		gameState.boss = null;
+		gameState.enemyProjectiles = [];
 
 		startTime = Date.now();
 		isGameOver = false;
@@ -339,4 +358,17 @@ function getEnemyHitbox(enemy: EnemyState): Hitbox {
 		width: enemy.width - padding * 2,
 		height: enemy.height - padding * 2,
 	};
+}
+
+function getAlivePlayers(): Position[] {
+	const positions: Position[] = [];
+	players.forEach(player => {
+		if (!player.isDead()) {
+			positions.push({
+				x: player.position.x + player.position.width / 2,
+				y: player.position.y + player.position.height / 2,
+			});
+		}
+	});
+	return positions;
 }
