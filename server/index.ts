@@ -14,10 +14,11 @@ import {
 } from './Colision.ts';
 import { checkTeamGameOver } from './GamOver.ts';
 
-const ENEMY_SPEED = 2;
+let ennemy_speed = 2;
 const PORT = process.env.PORT || '8080';
 const CANVAS_WIDTH = 1920;
 const CANVAS_HEIGHT = 914;
+let difficulte = 'normal';
 
 const httpServer = http.createServer();
 const io = new Server(httpServer, { cors: { origin: '*' } });
@@ -85,7 +86,7 @@ setInterval(() => {
 		db => db.expiresAt > Date.now()
 	);
 	handleDragonBallCollisions(gameState, players);
-	for (const enemy of gameState.enemies) enemy.pos.x -= ENEMY_SPEED;
+	for (const enemy of gameState.enemies) enemy.pos.x -= ennemy_speed;
 	for (const proj of gameState.projectiles) {
 		proj.pos.x += proj.vx * proj.speed;
 		proj.pos.y += proj.vy * proj.speed;
@@ -94,7 +95,7 @@ setInterval(() => {
 		(sum, s) => sum + s,
 		0
 	);
-	bossManager.update(totalTeamScore, getAlivePlayers());
+	bossManager.update(totalTeamScore, getAlivePlayers(),difficulte);
 	gameState.boss = bossManager.getState();
 	gameState.enemyProjectiles = bossManager.getProjectiles();
 	let currentEnemyProjs = bossManager.getProjectiles();
@@ -129,15 +130,38 @@ setInterval(() => {
 io.on('connection', socket => {
 	console.log(`Nouvelle connexion : ${socket.id}`);
 
+
+	socket.on('player:join', (data: { pseudo: string, difficulte: string }) => {
+
+	if (players.size === 0) {
+		difficulte = data.difficulte; 
+		isGameOver = false;     
+        startTime = Date.now();
+		
+		if (data.difficulte === 'facile') ennemy_speed = 1.5;
+		else if (data.difficulte === 'normal') ennemy_speed = 3; 
+		else if (data.difficulte === 'difficile') ennemy_speed = 5;
+	}
+
 	const character = players.size === 0 ? 'goku' : 'vegeta';
 	const newPlayer = new Player(CANVAS_HEIGHT, CANVAS_WIDTH, character);
 	newPlayer.character = character;
+
+	let vies = 3;
+    if (data.difficulte === 'facile') vies = 5;
+	else if (data.difficulte === 'difficile') vies = 1;
+	
+	newPlayer.stat.lives = vies;
+	newPlayer.initialLives = vies;
+	newPlayer.pseudo = data.pseudo;
+
 	players.set(socket.id, newPlayer);
 
 	gameState.scores[socket.id] = 0;
 	gameState.players[socket.id] = { ...newPlayer.position, character };
 
 	socket.emit('game:init', { state: gameState, myId: socket.id });
+	});
 
 	socket.on('player:keydown', (key: string) => {
 		const player = players.get(socket.id);
@@ -189,6 +213,9 @@ io.on('connection', socket => {
 		if (players.size === 0) {
 			gameState.enemies = [];
 			gameState.projectiles = [];
+			isGameOver = false;
+			bossManager.reset();
+			startTime = Date.now();
 		}
 	});
 
@@ -197,6 +224,10 @@ io.on('connection', socket => {
 		gameState.enemies = [];
 		gameState.projectiles = [];
 		gameState.enemyProjectiles = [];
+		gameState.dragonBalls = [];
+		for (const id in gameState.scores) {
+            gameState.scores[id] = 0;
+        }
 		gameState.boss = null;
 		bossManager.reset();
 		startTime = Date.now();

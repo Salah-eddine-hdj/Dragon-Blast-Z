@@ -57,7 +57,7 @@ buttons.forEach(button => {
 
                 if (!gameStarted) {
                     gameStarted = true;
-                    startGame(canvas); 
+                    startGame(canvas,pseudo,difficulte); 
                 }
                 break;	
 

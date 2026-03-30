@@ -8,7 +8,7 @@ import type { PlayerStat } from '../common/PlayerStat';
 import { renderGameOver } from './client/render';
 import * as Renderer from './client/render';
 
-export function startGame(canvas: HTMLCanvasElement): void {
+export function startGame(canvas: HTMLCanvasElement,pseudo: string,difficulté: string): void {
 	canvas.width = 1920;
 	canvas.height = 914;
 	let isGameOver = false;
@@ -30,6 +30,7 @@ export function startGame(canvas: HTMLCanvasElement): void {
 
 	socket.on('connect', () => {
 		console.log('Connecté au serveur !');
+		socket.emit('player:join', { pseudo: pseudo, difficulte: difficulté });
 	});
 
 	socket.on('game:state', (state: GameState) => {
@@ -91,7 +92,7 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		}
 
 		for (const [id, pos] of Object.entries(serverState.players)) {
-			if (pos.lives === 0) {
+			if (pos.lives <= 0) {
 				if (id === myId) {
 					context.fillStyle = 'red';
 					context.font = 'bold 30px Arial';
@@ -145,7 +146,7 @@ export function startGame(canvas: HTMLCanvasElement): void {
 		const heartSize = 40;
 		const margin = 10;
 
-		for (let i = 0; i < 3; i++) {
+		for (let i = 0; i < 5; i++) {
 			if (i < player.lives && images.heart.complete) {
 				context.drawImage(
 					images.heart,

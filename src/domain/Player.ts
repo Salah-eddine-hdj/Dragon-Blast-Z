@@ -2,12 +2,15 @@ import type { PlayerStat } from '../../common/PlayerStat.ts';
 import { Projectile } from './Projectile.ts';
 
 export class Player {
-	private stat: PlayerStat;
+	public stat: PlayerStat;
 	private canvasHeight: number;
 	private canvasWidth: number;
 	private ModeSouris: boolean = false;
 	public character: string;
+	public pseudo: String = 'Inconnue';
 	public startTime: number;
+	public initialLives: number = 3;
+	public vieinitial:number = 3;
 	public ennemieKilled: number = 0;
 	public dragonBallCount: number = 0;
 	public isSuperSaiyan: boolean = false;
@@ -179,7 +182,7 @@ export class Player {
 	}
 
 	public reset(): void {
-		this.stat.lives = 3;
+		this.stat.lives = this.initialLives;
 		this.stat.ki = this.stat.kiMax;
 
 		this.stat.x = 0;
