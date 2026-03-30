@@ -10,7 +10,9 @@ const BOSS_SCORE_INTERVAL = 50; // mis pour tester changer par la suite
 export class BossManager {
 	private boss: Boss | null = null;
 	private bossHp = 0;
-	private nextApparition = BOSS_SCORE_INTERVAL;
+	private bossapparition = 0;
+	private nextBossScore = 0;    
+    private currentInterval = 0;
 	private canvasWidth: number;
 	private canvasHeight: number;
 	private projectiles: EnemyProjectile[] = [];
@@ -26,17 +28,32 @@ export class BossManager {
 
 	update(totalTeamScore: number, alivePlayers: Position[], difficulty: string): void {
 
-		let scoreRequis = 1000; 
-        if (difficulty === 'facile') scoreRequis = 2000; 
-        if (difficulty === 'difficile') scoreRequis = 500; 
+		
 
-        if (totalTeamScore >= scoreRequis && this.boss) {
-            this.spawnBoss();
+		if (this.nextBossScore === 0) {
+			const diffVerifiee = difficulty.toLowerCase();
+            if (diffVerifiee === 'facile') this.currentInterval = 50;
+            else if (diffVerifiee === 'difficile') this.currentInterval = 10;
+            else this.currentInterval = 20;
+            
+            this.nextBossScore = this.currentInterval;
         }
-		if (totalTeamScore >= this.nextApparition && this.boss === null) {
-			this.spawnBoss();
-			this.nextApparition += BOSS_SCORE_INTERVAL;
-		}
+
+        if (totalTeamScore >= this.nextBossScore && this.boss === null) {
+            this.spawnBoss();
+            this.bossapparition++;
+            
+            this.currentInterval = Math.floor(this.currentInterval * 0.85); 
+            const diffVerifiee = difficulty.toLowerCase();
+            const limiteMinimum = diffVerifiee === 'difficile' ? 5 : 15;
+			/*
+            if (this.currentInterval < limiteMinimum) {
+                this.currentInterval = limiteMinimum;
+            }
+				*/
+
+            this.nextBossScore = totalTeamScore + this.currentInterval;
+        }
 
 		if (this.boss === null) return;
 
@@ -85,7 +102,9 @@ export class BossManager {
 	reset(): void {
 		this.boss = null;
 		this.bossHp = 0;
-		this.nextApparition = BOSS_SCORE_INTERVAL;
+		this.nextBossScore = 0; 
+        this.currentInterval = 0;
+		this.bossapparition = 0;
 		this.projectiles = [];
 		this.lastShotTime = 0;
 	}
