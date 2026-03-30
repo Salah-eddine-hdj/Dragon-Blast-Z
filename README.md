@@ -1,45 +1,116 @@
 # Dragon Blast Z
-
----
+<br>
 
 ## Jeu Shoot'em Up en TypeScript
 
+
+## Equipe 7
+
 ## Réalisé par :
+<br>
 
-- Salah Eddine Houaidj
-- Kylian Allard Guerente
-- Isshak Abdelali
+- **Salah Eddine Houaidj**
+- **Kylian Allard Guerente**
+- **Isshak Abdelali**
+
+<br>
+
+---
+
+<br>
+
+**Ce jeu sur l'univers de Dragon Ball est là pour vous montrer ce qu'est un vrai Shoot'em Up, vous incarnez Goku et suivez l'histoire de l'Anime original !
+Vous pouvez également vous affronter en multijoueur pour savoir qui obtiendra le plus haut score !**
+<br>
+
 
 ---
 
-Ce jeu sur l'univers de Dragon Ball est là pour vous montrer ce qu'est un vrai Shoot'em Up, vous incarnez Goku et suivez l'histoire de l'Anime original !
-Vous pouvez également vous affronter en multijoueur pour savoir qui obtiendra le plus haut score !
+
+## Sommaire
+
+1. [Lancement du jeu](#lancement)
+2. [Diagrammes de séquences](#diagramme-de-séquences)
+3. [Difficultés techniques](#difficultés-techniques)
+4. [Points d'amélioration](#points-damélioration)
+5. [Nos fiertés](#nos-fiertés)
 
 ---
+
 ### Lancement
 
 Pour lancer le jeu, utilisez les commandes suivantes dans la racine du projet :
 
-`npm i`
+Installez NodeJS, si vous ne l'avez pas :
+```bash
+npm i
+``` 
 
-`npm start`
+Lancez le serveur :
+```bash
+npm run server
+```
 
----
-
-### Contenu
-
-Les personnages qui seront incarnables :
-
-- Goku
-- Vegeta
-
-Actuellement, nous prévoyons 2 modes de jeu :
-
-- Jeu Solo
-- Jeu Multijoueur
+Lancez le client :
+```bash
+npm run client:start
+```
 
 ---
 
-### Crédits extérieurs
+### Diagramme de séquences
 
-Univers et personnages par Akira Toriyama
+---
+
+### Difficultés techniques
+
+1. Architecture Client-Serveur
+
+Notre architecture Client-Serveur a été mise en place trop tard, il a fallu alors refaire notre répertoire de projet. \
+Heureusement la migration de nos donnéees et fonctions a été assez rapide et nous avons pu reprendre le développement.
+
+Cela correspondait principalement à migrer les données de game.ts dans un autre fichier server, ici index.ts
+
+2. Multijoueur Local Only
+
+Nous avions vu tard que le multijoueur n'était que disponible en localhost sur la même machine. \
+Heureusement le fix était assez simple et rapide : il suffisait de changer la référence dans le socket. \
+Plus de peur que de mal.
+
+--- 
+
+### Points d'amélioration
+
+**Notre projet a beaucoup souffert de problèmes de communication, c'est le problème principal.**\
+Nous avions bien commencé lors des premières semaines, or lors des dernières semaines nous avons eu beaucoup de mal à se répartir les tâches et à savoir exactement ce qu'il manquait.
+
+**Un autre problème majeur, du moins pour Kylian, a été que la motivation a été détruite quasiment dès le début**.
+
+> "J'avais préparé une bonne partie du travail pour mon groupe original pendant les vacances, j'avais préparé pleins de D.A, j'avais déjà assigné des tâches en fonction des puissances et faiblesses de chacun. \
+\
+Puis j'ai été mis dans un autre groupe, j'étais totalement démotivé alors que le projet n'avait même pas encore commencé."
+
+Je pense que les problèmes sont issus d'un mélange de toutes les circonstances dans lesquels elles se sont déroulées :
+
+- Notre équipe a été créé sur le coup car forcé par la taille des équipes 
+- Le Burn Out de Kylian vers la fin du projet
+- La fatigue générale à cause des emplois du temps
+- Les projets, SAE, DS et CTP simultanés qui ne laisse pas de place au repos
+
+Si ce projet se serait déroulé dans un contexte différent, les problèmes de communication et de motivation ne seraient probablement pas survenus.
+
+---
+
+### Nos fiertés
+
+Notre plus grande fierté est que nous avons à nos yeux beaucoup respecté la D.A et l'oeuvre d'Akira Toriyama, nous avons fait notre maximum pour respecter les Sprites, les fonds et les logos.
+Le visuel de notre jeu est ce qui fait la force de notre projet, il n'a peut-être pas le plus de feature mais j'aime le regarder.
+
+---
+<br>
+
+**FIN DE RAPPORT**
+
+<br>
+
+![GIF de fin](./public/images/README%20images/end.gif)
