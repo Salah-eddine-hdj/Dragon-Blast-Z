@@ -106,4 +106,11 @@ Si ce projet se serait déroulé dans un contexte différent, les problèmes de 
 Notre plus grande fierté est que nous avons à nos yeux beaucoup respecté la D.A et l'oeuvre d'Akira Toriyama, nous avons fait notre maximum pour respecter les Sprites, les fonds et les logos.
 Le visuel de notre jeu est ce qui fait la force de notre projet, il n'a peut-être pas le plus de feature mais j'aime le regarder.
 
-![alt text]("Title")
+---
+<br>
+
+**FIN DE RAPPORT**
+
+<br>
+
+![GIF de fin](./public/images/README%20images/end.gif)
