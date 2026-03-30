@@ -24,8 +24,15 @@ export class BossManager {
 		this.canvasHeight = canvasHeight;
 	}
 
-	//spawn si le score de lequipe est de 50
-	update(totalTeamScore: number, alivePlayers: Position[]): void {
+	update(totalTeamScore: number, alivePlayers: Position[], difficulty: string): void {
+
+		let scoreRequis = 1000; 
+        if (difficulty === 'facile') scoreRequis = 2000; 
+        if (difficulty === 'difficile') scoreRequis = 500; 
+
+        if (totalTeamScore >= scoreRequis && this.boss) {
+            this.spawnBoss();
+        }
 		if (totalTeamScore >= this.nextApparition && this.boss === null) {
 			this.spawnBoss();
 			this.nextApparition += BOSS_SCORE_INTERVAL;
