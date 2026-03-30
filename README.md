@@ -29,11 +29,16 @@ Vous pouvez également vous affronter en multijoueur pour savoir qui obtiendra l
 
 ## Sommaire
 
-1. [Lancement du jeu](#lancement)
-2. [Diagrammes de séquences](#diagramme-de-séquences)
-3. [Difficultés techniques](#difficultés-techniques)
-4. [Points d'amélioration](#points-damélioration)
-5. [Nos fiertés](#nos-fiertés)
+- [Dragon Blast Z](#dragon-blast-z)
+  - [Jeu Shoot'em Up en TypeScript](#jeu-shootem-up-en-typescript)
+  - [Equipe 7](#equipe-7)
+  - [Réalisé par :](#réalisé-par-)
+  - [Sommaire](#sommaire)
+    - [Lancement](#lancement)
+    - [Diagramme de séquences](#diagramme-de-séquences)
+    - [Difficultés techniques](#difficultés-techniques)
+    - [Points d'amélioration](#points-damélioration)
+    - [Nos fiertés](#nos-fiertés)
 
 ---
 
@@ -116,6 +121,8 @@ Je pense que les problèmes sont issus d'un mélange de toutes les circonstances
 - Le Burn Out de Kylian vers la fin du projet
 - La fatigue générale à cause des emplois du temps
 - Les projets, SAE, DS et CTP simultanés qui ne laisse pas de place au repos
+- Le fait de devoir gérer 2 SAE en simultanées dans des équipes differentes a aussi pu etre une source de probleme notamment au niveau de la gestion de celles ci.
+   
 
 Si ce projet se serait déroulé dans un contexte différent, les problèmes de communication et de motivation ne seraient probablement pas survenus.
 

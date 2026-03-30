@@ -118,17 +118,17 @@ h1 em {
 
 #credits {
     position: absolute;
-    top: 400px;
-    left: 55%;
+    top: 350px;
+    left: 60%;
     transform: translateX(-50%);
-    width: min(80%, 500px);
+    width: min(90%, 800px);
     max-height: calc(100vh - 260px);
     overflow-y: auto;
     background-color: rgba(245, 245, 220, 0.95);
     border: 6px solid;
     padding: 20px;
     box-shadow: 10px 10px 0px darkred;
-    font-size: clamp(16px, 2vw, 28px);
+    font-size: clamp(16px, 1.8vw, 24px);
     z-index: 2;
 }
 
@@ -201,7 +201,10 @@ h1 em {
     transition: 0.2s;
 }
 
-
+.retour-credits {
+    width: 250px !important; 
+    position: static !important; 
+}
 
 
 .form-container {
