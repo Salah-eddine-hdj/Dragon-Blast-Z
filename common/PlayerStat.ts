@@ -17,4 +17,6 @@ export interface PlayerStat {
 	dragonBallCount: number;
 	isSuperSaiyan: boolean;
 	transformationAt: number;
+	isKamehameha: boolean; 
+    kamehamehaAt: number;
 }

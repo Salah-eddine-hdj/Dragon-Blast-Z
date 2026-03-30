@@ -36,6 +36,15 @@ export const gokuSprites = {
 };
 
 export function choisirSpriteGoku(pos: PlayerStat) {
+	
+	if (pos.isKamehameha) {
+        const tempsEcoule = Date.now() - pos.kamehamehaAt;
+        const frameIndex = Math.min(Math.floor(tempsEcoule / 100), 6);
+
+        return gokuSprites.kamehameha[frameIndex];
+    }
+	
+	
 	if (pos.isSuperSaiyan) {
 		const tempsEcoule = Date.now() - pos.transformationAt;
 		const frameIndex = Math.min(Math.floor(tempsEcoule / 100), 5);

@@ -160,6 +160,9 @@ export function startGame(canvas: HTMLCanvasElement,pseudo: string,difficulté: 
 	}
 
 	function renderKi(player: PlayerStat): void {
+
+
+		if (!player) return;
 		const barWidth = 150;
 		const barHeight = 20;
 		const x = 112;
@@ -238,6 +241,8 @@ export function startGame(canvas: HTMLCanvasElement,pseudo: string,difficulté: 
 
 		const myPlayer = serverState.players[socket.id!];
 
+		if (!myPlayer) return;
+
 		socket.emit('player:shoot', {
 			pos: {
 				x: myPlayer.x + myPlayer.width,
@@ -250,6 +255,8 @@ export function startGame(canvas: HTMLCanvasElement,pseudo: string,difficulté: 
 			height: 60,
 		});
 	});
+
+	
 
 	//Event Load
 

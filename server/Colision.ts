@@ -42,8 +42,13 @@ export function handleProjectileVsEnemies(
 				(gameState.scores[proj.ownerId] || 0) + 1;
 
 			const tireur = players.get(proj.ownerId);
-			if (tireur) tireur.ennemieKilled += 1;
-			break;
+            if (tireur) {
+                tireur.ennemieKilled += 1;
+                if (tireur.kamehamehaKills < 20) {
+                    tireur.kamehamehaKills += 1;
+                }
+            }
+            break;
 		}
 	}
 }

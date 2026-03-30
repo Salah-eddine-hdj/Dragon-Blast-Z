@@ -16,6 +16,9 @@ export class Player {
 	public isSuperSaiyan: boolean = false;
 	private ssjTimeout: NodeJS.Timeout | null = null;
 	public transformationAt: number = 0;
+	public kamehamehaKills: number = 0;
+    public isKamehameha: boolean = false;
+    public kamehamehaAt: number = 0;
 
 	public constructor(
 		canvasHeight: number,
@@ -190,6 +193,8 @@ export class Player {
 
 		this.startTime = Date.now();
 		this.ennemieKilled = 0;
+		this.kamehamehaKills = 0;
+		this.isSuperSaiyan = false;
 	}
 	get position(): any {
 		return {
@@ -197,6 +202,27 @@ export class Player {
 			isSuperSaiyan: this.isSuperSaiyan,
 			dragonBallCount: this.dragonBallCount,
 			transformationAt: this.transformationAt,
+			isKamehameha: this.isKamehameha,
+            kamehamehaAt: this.kamehamehaAt,
+            kamehamehaKills: this.kamehamehaKills
 		};
 	}
+
+
+	activateKamehameha(): boolean {
+        if (this.stat.ki >= 80 && this.kamehamehaKills >= 20 && !this.isKamehameha) {
+            this.stat.ki -= 80;
+            this.kamehamehaKills = 0;
+            this.isKamehameha = true;
+            this.kamehamehaAt = Date.now();
+            return true;
+        }
+        return false;
+    }
+
+
+	endKamehameha(): void {
+        this.isKamehameha = false;
+        this.kamehamehaAt = 0;
+    }
 }

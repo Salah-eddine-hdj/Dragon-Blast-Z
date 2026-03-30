@@ -174,7 +174,31 @@ io.on('connection', socket => {
 	});
 
 	socket.on('player:keydown', (key: string) => {
+		
 		const player = players.get(socket.id);
+
+		if (!player) return;
+
+		if (key.toLowerCase() === 'r') {
+			if (player.stat.ki >= 80 && player.kamehamehaKills >= 20 && !player.isKamehameha) {
+				player.stat.ki -= 80;
+				player.kamehamehaKills = 0;
+				
+				player.isKamehameha = true;
+				player.kamehamehaAt = Date.now();
+
+				setTimeout(() => {
+					gameState.scores[socket.id] += gameState.enemies.length * 10;
+					
+					gameState.enemies = []; 
+				}, 600);
+
+				setTimeout(() => {
+					player.isKamehameha = false;
+				}, 700);
+			}
+    }
+
 		if (player && !player.isDead()) player.setDirection(key, true);
 	});
 
