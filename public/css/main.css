@@ -157,3 +157,25 @@ h1 em {
 .page.active {
     display: block;
 }
+
+
+
+/* Style pour les inputs et selects du formulaire */
+.input-dbz {
+    padding: 0.5em;
+    font-size: clamp(16px, 1.5vw, 24px);
+    border: black solid 4px;
+    background-color: white;
+    color: black;
+    font-weight: bold;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    width: 250px;
+    outline: none;
+}
+
+.input-dbz:focus {
+    border-color: orange;
+    transform: scale(1.05);
+    transition: 0.2s;
+}

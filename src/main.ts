@@ -9,6 +9,7 @@ const ecrans = {
 	creditsEcran: document.querySelector('#menu-credit') as HTMLElement,
 	optionEcran: document.querySelector('#menu-option') as HTMLElement,
 	scoreboardEcran: document.querySelector('#menu-scoreboard') as HTMLElement,
+	newGameEcran: document.querySelector('#menu-new-game') as HTMLElement,
 };
 
 //Buttons
@@ -38,16 +39,29 @@ buttons.forEach(button => {
 
 		switch (action) {
 			case 'new':
-				canvas.style.display = 'block';
-				Object.values(ecrans).forEach(ecran => {
-					ecran.classList.remove('active');
-				});
+				showScreen('newGameEcran');
+                break;
 
-				if (!gameStarted) {
-					gameStarted = true;
-					startGame(canvas);
-				}
-				break;
+			case 'lancer-partie': 
+                
+                const pseudoInput = document.querySelector('#pseudo-input') as HTMLInputElement;
+                const difficulteSelect = document.querySelector('#difficulte-select') as HTMLSelectElement;
+                
+                const pseudo = pseudoInput?.value || 'Guerrier_Inconnu';
+                const difficulte = difficulteSelect?.value || 'normal';
+
+                // On cache tous les menus et on affiche le Canvas
+                canvas.style.display = 'block';
+                Object.values(ecrans).forEach(ecran => {
+                    if (ecran) ecran.classList.remove('active');
+                });
+
+                if (!gameStarted) {
+                    gameStarted = true;
+                    // Bientôt, on enverra pseudo et difficulte ici !
+                    startGame(canvas); 
+                }
+                break;	
 
 			case 'credits':
 				showScreen('creditsEcran');

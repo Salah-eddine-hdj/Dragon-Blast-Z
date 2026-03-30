@@ -40,6 +40,25 @@
         </div>
     </div>
 
+    <div id="menu-new-game" class="page">
+        <div id="menu-container">
+            <div class="button" style="background-color: beige; padding: 2vh; border: 6px solid; box-shadow: 10px 10px 0px darkred;">
+                <h2 style="color: maroon; margin-top: 0; text-align: center;">CRÉER UNE PARTIE</h2>
+                
+                <input type="text" id="pseudo-input" placeholder="Ton pseudo (ex: Gohan)" class="input-dbz">
+                
+                <select id="difficulte-select" class="input-dbz">
+                    <option value="facile">Facile (5 Vies, Ennemis lents)</option>
+                    <option value="normal" selected>Normal (3 Vies, Ennemis normaux)</option>
+                    <option value="difficile">Difficile (1 Vie, Ennemis rapides)</option>
+                </select>
+
+                <button id="btn-lancer-partie" class="lancer-partie">JOUER</button>
+                <button id="btn-retour-new" class="menu-button retour">RETOUR</button>
+            </div>
+        </div>
+    </div>
+
     <div id="menu-credit" class="page">
         <div id="img-credits">
             <img src="images/autres/credit.png" alt="Z-team">
