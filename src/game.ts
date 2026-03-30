@@ -2,11 +2,11 @@ import { io } from 'socket.io-client';
 import type { GameState } from '../server/types';
 import { images } from './data/images';
 import { renderScore } from './data/RenderScore';
-import { gokuSprites, choisirSpriteGoku } from './data/gokuSprites';
+import { choisirSpriteGoku } from './data/gokuSprites';
 import { choisirSpriteVegeta } from './data/vegetaSprites';
 import type { PlayerStat } from '../common/PlayerStat';
 import { renderGameOver } from './client/render';
-import type { Position } from '../common/Position.ts';
+import * as Renderer from './client/render';
 
 export function startGame(canvas: HTMLCanvasElement): void {
 	canvas.width = 1920;
@@ -82,18 +82,9 @@ export function startGame(canvas: HTMLCanvasElement): void {
 				boss.height
 			);
 		}
-		for (const proj of serverState.enemyProjectiles) {
-			const cx = proj.pos.x + proj.width / 2;
-			const cy = proj.pos.y + proj.height / 2;
-			context.fillStyle = '#cc00ff';
-			context.beginPath();
-			context.arc(cx, cy, proj.width / 2, 0, Math.PI * 2);
-			context.fill();
-			context.fillStyle = '#ffffff';
-			context.beginPath();
-			context.arc(cx, cy, proj.width / 4, 0, Math.PI * 2);
-			context.fill();
-		}
+
+		Renderer.renderEnemyProjectiles(context, serverState.enemyProjectiles);
+
 		for (const proj of serverState.projectiles) {
 			// pareil qu avec les ennemis
 			context.drawImage(images.projectile, proj.pos.x, proj.pos.y, 60, 60);
