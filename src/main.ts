@@ -10,6 +10,7 @@ const ecrans = {
 	creditsEcran: document.querySelector('#menu-credit') as HTMLElement,
 	scoreboardEcran: document.querySelector('#menu-scoreboard') as HTMLElement,
 	newGameEcran: document.querySelector('#menu-new-game') as HTMLElement,
+	joinGameEcran: document.querySelector('#menu-join-game') as HTMLElement,
 };
 
 //Buttons
@@ -75,7 +76,7 @@ buttons.forEach(button => {
                         
                         scores.forEach((s, index) => {
                             // On ajoute chaque joueur 
-                            const medaille = index === 0 ? '👑' : index + 1 + '.';
+                            const medaille = index === 0 ? ' 🥇' : index + 1 + '.';
                             listContainer.innerHTML += `<p>${medaille} ${s.pseudo} : <strong>${s.score}</strong> pts</p>`;
                         });
                         
@@ -85,6 +86,22 @@ buttons.forEach(button => {
                     }
                     tempSocket.disconnect(); 
                 });
+                break;
+
+
+			case 'rejoindre-partie': 
+                const pseudoJoinInput = document.querySelector('#pseudo-join-input') as HTMLInputElement;
+                const pseudoJoin = pseudoJoinInput?.value || 'Guerrier_Inconnu';
+
+                canvas.style.display = 'block';
+                Object.values(ecrans).forEach(ecran => {
+                    if (ecran) ecran.classList.remove('active');
+                });
+
+                if (!gameStarted) {
+                    gameStarted = true;
+                    startGame(canvas, pseudoJoin, 'normal'); 
+                }
                 break;
 
 			case 'credits':

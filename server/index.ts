@@ -139,6 +139,8 @@ io.on('connection', socket => {
 
 	socket.on('player:join', (data: { pseudo: string, difficulte: string }) => {
 
+	let difficulteAppliquee = data.difficulte;
+
 	if (players.size === 0) {
 		difficulte = data.difficulte; 
 		isGameOver = false;     
@@ -147,6 +149,8 @@ io.on('connection', socket => {
 		if (data.difficulte === 'facile') ennemy_speed = 1.5;
 		else if (data.difficulte === 'normal') ennemy_speed = 3; 
 		else if (data.difficulte === 'difficile') ennemy_speed = 5;
+	}else {
+		difficulteAppliquee = difficulte;
 	}
 
 	const character = players.size === 0 ? 'goku' : 'vegeta';
