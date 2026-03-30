@@ -5,7 +5,7 @@ import type { EnemyProjectile } from './types.ts';
 import type { Position } from '../common/Position.ts';
 
 const BOSS_MAX_HP = 10;
-const BOSS_SCORE_INTERVAL = 10; // mis pour tester changer par la suite
+const BOSS_SCORE_INTERVAL = 50; // mis pour tester changer par la suite
 
 export class BossManager {
 	private boss: Boss | null = null;
@@ -142,5 +142,9 @@ export class BossManager {
 
 	removeProjectile(id: string): void {
 		this.projectiles = this.projectiles.filter(p => p.id !== id);
+	}
+
+	public setProjectiles(newProjectiles: EnemyProjectile[]): void {
+		this.projectiles = newProjectiles;
 	}
 }
