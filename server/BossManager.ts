@@ -4,7 +4,7 @@ import type { Hitbox } from '../common/Hitbox.ts';
 import type { EnemyProjectile } from './types.ts';
 import type { Position } from '../common/Position.ts';
 
-const BOSS_MAX_HP = 10;
+const BOSS_MAX_HP = 30;
 const BOSS_SCORE_INTERVAL = 50; // mis pour tester changer par la suite
 
 export class BossManager {
