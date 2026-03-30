@@ -1,3 +1,15 @@
+import type { GameState } from '../../server/types';
+
+let serverState: GameState = {
+	enemies: [],
+	scores: {},
+	players: {},
+	projectiles: [],
+	boss: null,
+	enemyProjectiles: [],
+	dragonBalls: [],
+};
+
 export function renderGameOver(
 	context: CanvasRenderingContext2D,
 	canvas: HTMLCanvasElement,
@@ -68,5 +80,27 @@ export function renderGameOver(
 	context.lineWidth = 1.5;
 	context.strokeStyle = 'black';
 	context.strokeText('REJOUER', canvas.width / 2, btnY + btnHeight / 2);
-	context.textBaseline = 'alphabetic'; // reset
+	context.textBaseline = 'alphabetic';
+}
+
+export function renderEnemyProjectiles(
+	context: CanvasRenderingContext2D,
+	projectiles: any[]
+): void {
+	for (const proj of projectiles) {
+		const cx = proj.pos.x + proj.width / 2;
+		const cy = proj.pos.y + proj.height / 2;
+
+		// Sphère d'énergie violette
+		context.fillStyle = '#cc00ff';
+		context.beginPath();
+		context.arc(cx, cy, proj.width / 2, 0, Math.PI * 2);
+		context.fill();
+
+		// Noyau lumineux blanc
+		context.fillStyle = '#ffffff';
+		context.beginPath();
+		context.arc(cx, cy, proj.width / 4, 0, Math.PI * 2);
+		context.fill();
+	}
 }

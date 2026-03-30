@@ -98,6 +98,15 @@ setInterval(() => {
 	bossManager.update(totalTeamScore, getAlivePlayers(),difficulte);
 	gameState.boss = bossManager.getState();
 	gameState.enemyProjectiles = bossManager.getProjectiles();
+	let currentEnemyProjs = bossManager.getProjectiles();
+	currentEnemyProjs.forEach(proj => {
+		//pour enelver les proj de freezer quand il est mort
+		proj.pos.x -= 5;
+	});
+
+	gameState.enemyProjectiles = currentEnemyProjs.filter(
+		p => p.pos.x + p.width > 0
+	);
 
 	//ON enleve les gros block pour les hit et Collisions
 	handleProjectileVsEnemies(gameState, players);
