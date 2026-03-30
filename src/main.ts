@@ -1,4 +1,5 @@
 import { startGame } from './game.ts';
+import { io } from 'socket.io-client';
 
 //Restructuration pour refaire ça propre sinon c'est horrible les gars
 
@@ -60,14 +61,37 @@ buttons.forEach(button => {
                     startGame(canvas,pseudo,difficulte); 
                 }
                 break;	
+			case 'scoreboard':
+				showScreen('scoreboardEcran');
+				const tempSocket = io(window.location.hostname + ':8080');
+                tempSocket.emit('request:scores');
+                
+                // Quand on reçoit la réponse du serveur
+                tempSocket.once('response:scores', (scores: any[]) => {
+                    const listContainer = document.querySelector('#scoreboard-list'); 
+                    
+                    if (listContainer) {
+                        listContainer.innerHTML = ''; 
+                        
+                        scores.forEach((s, index) => {
+                            // On ajoute chaque joueur 
+                            const medaille = index === 0 ? '👑' : index + 1 + '.';
+                            listContainer.innerHTML += `<p>${medaille} ${s.pseudo} : <strong>${s.score}</strong> pts</p>`;
+                        });
+                        
+                        if (scores.length === 0) {
+                            listContainer.innerHTML = '<p>Aucun score enregistré !</p>';
+                        }
+                    }
+                    tempSocket.disconnect(); 
+                });
+                break;
 
 			case 'credits':
 				showScreen('creditsEcran');
 				break;
 
-			case 'scoreboard':
-				showScreen('scoreboardEcran');
-				break;
+			
 			case 'retour':
 				showScreen('mainEcran');
 				break;

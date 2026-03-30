@@ -5,6 +5,7 @@ import type { GameState } from './types.ts';
 import { Player } from '../src/domain/Player.ts';
 import { BossManager } from './BossManager.ts';
 import type { Position } from '../common/Position.ts';
+import Scoreboard from './ScoreBoard.ts';
 import {
 	handleProjectileVsEnemies,
 	handleProjectileVsBoss,
@@ -19,7 +20,7 @@ const PORT = process.env.PORT || '8080';
 const CANVAS_WIDTH = 1920;
 const CANVAS_HEIGHT = 914;
 let difficulte = 'normal';
-
+Scoreboard.initBDD();
 const httpServer = http.createServer();
 const io = new Server(httpServer, { cors: { origin: '*' } });
 
@@ -123,6 +124,11 @@ setInterval(() => {
 		isGameOver = true;
 	}
 
+	players.forEach((player, id) => {
+            const finalScore = gameState.scores[id] || 0;
+            // On sauvegarde le score dans la BDD avec le pseudo
+            Scoreboard.saveScore(player.pseudo as string, finalScore);
+    });
 	io.emit('game:state', gameState);
 }, 1000 / 60);
 
@@ -204,6 +210,12 @@ io.on('connection', socket => {
 			ownerId: socket.id,
 		});
 	});
+
+	// On demande les scores 
+    socket.on('request:scores', async () => {
+        const topScores = await Scoreboard.getTopScores();
+        socket.emit('response:scores', topScores);
+    });
 
 	socket.on('disconnect', () => {
 		players.delete(socket.id);
