@@ -173,3 +173,72 @@ h1 em {
 .page.active {
     display: block;
 }
+
+
+
+#menu-button,
+.menu-button {
+    display: block;
+    margin: 10px auto;
+    padding: 0.8em 1.5em;
+    border: black solid 4px;
+    background-color: orange;
+    color: wheat;
+    font-weight: bold;
+    font-size: clamp(18px, 2vw, 28px);
+    -webkit-text-stroke: 1.5px black;
+    text-shadow: 2px 2px 0 black;
+    width: 100%; 
+    max-width: 250px; 
+    text-align: center;
+    cursor: pointer;
+    font-family: Arial, sans-serif;
+}
+
+#menu-button:hover,
+.menu-button:hover {
+    transform: scale(1.05);
+    transition: 0.2s;
+}
+
+
+
+
+.form-container {
+    background-color: beige;
+    padding: 40px;
+    padding-top: 150px;
+    border: 6px solid black;
+    box-shadow: 10px 10px 0px darkred;
+    width: 45%; 
+    min-width: 350px; 
+    height: auto; 
+    display: flex;
+    flex-direction: column;
+    align-items: center; 
+    gap: 25px; 
+}
+
+.form-container .input-dbz {
+    width: 80%;
+    max-width: 350px;
+}
+
+
+.form {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start; 
+    padding-top: 300px; 
+}
+
+
+.form-container .retour {
+    position: static; 
+    margin: 10px auto; 
+}
