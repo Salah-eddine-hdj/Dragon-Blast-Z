@@ -50,6 +50,7 @@ export class BossManager {
 		this.bossHp -= 1;
 		if (this.bossHp <= 0) {
 			this.boss = null;
+			this.projectiles = [];	
 			return true;
 		}
 		return false;

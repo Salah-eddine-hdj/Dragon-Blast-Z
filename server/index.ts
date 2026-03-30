@@ -224,6 +224,10 @@ io.on('connection', socket => {
 		gameState.enemies = [];
 		gameState.projectiles = [];
 		gameState.enemyProjectiles = [];
+		gameState.dragonBalls = [];
+		for (const id in gameState.scores) {
+            gameState.scores[id] = 0;
+        }
 		gameState.boss = null;
 		bossManager.reset();
 		startTime = Date.now();
