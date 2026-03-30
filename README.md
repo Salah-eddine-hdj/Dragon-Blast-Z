@@ -60,6 +60,26 @@ npm run client:start
 
 ### Diagramme de séquences
 
+![Diagramme de séquence](./public/images/README%20images/Diagramme_de_séquence.png)
+
+Ce diagramme de séquence comporte toutes les intéractions suivantes :
+
+- Client-Serveur pour se connecter avec son pseudo
+
+- Client-Serveur pour lancer l'affichage du jeu
+- Serveur-Game pour lancer le jeu
+
+- Client-Serveur pour se déplacer et afficher ses déplacements
+- Serveur-Game pour mettre à jour la position du joueur
+
+- Client-Serveur pour attaquer et afficher les projectiles correspondants
+- Serveur-Game pour créer le projectile et envoyer ses positions
+
+- Client-Serveur pour déconnexion
+- Serveur-Game pour supprimer le joueur déconnecté
+
+- Serveur-Game pour réinitialiser le jeu en cours
+
 ---
 
 ### Difficultés techniques
